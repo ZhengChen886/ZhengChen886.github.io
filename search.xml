@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
-    <title>JDK 21新特性</title>
-    <url>/2023/10/11/JDK%2021%E6%96%B0%E7%89%B9%E6%80%A7/</url>
-    <content><![CDATA[<h1 id="JDK-21新特性"><a href="#JDK-21新特性" class="headerlink" title="JDK 21新特性"></a>JDK 21新特性</h1><p><strong>Java 21，下一个 LTS 版本，提供虚拟线程、记录模式和模式匹配该版本</strong></p>
-<h2 id="最重要的三大特性"><a href="#最重要的三大特性" class="headerlink" title="最重要的三大特性"></a>最重要的三大特性</h2><h3 id="一、虚拟线程"><a href="#一、虚拟线程" class="headerlink" title="一、虚拟线程"></a>一、虚拟线程</h3><h4 id="虚拟线程的含义"><a href="#虚拟线程的含义" class="headerlink" title="虚拟线程的含义"></a>虚拟线程的含义</h4><p>虚拟线程便宜且充足，因此永远不应该被池化：应该为每个应用程序任务创建一个新的虚拟线程。因此，大多数虚拟线程都是短暂的，并且具有浅层调用堆栈，只执行单个 HTTP 客户端调用或单个 JDBC 查询。相比之下，平台线程重量级且昂贵，因此通常必须进行池化。它们往往寿命很长，具有很深的调用堆栈，并且在许多任务之间共享。</p>
-<p>总之，虚拟线程保留了可靠的每个请求线程风格，该风格与 Java 平台的设计相协调，同时最佳地利用了可用的硬件。使用虚拟线程不需要学习新概念，尽管它可能需要放弃为应对当今线程的高成本而养成的习惯。虚拟线程不仅可以帮助应用程序开发人员，还可以帮助框架设计人员提供易于使用的 API，这些 API 与平台的设计兼容，而不影响可扩展性。</p>
-<h3 id="虚拟线程的用法"><a href="#虚拟线程的用法" class="headerlink" title="虚拟线程的用法"></a>虚拟线程的用法</h3><h4 id="创建虚拟线程"><a href="#创建虚拟线程" class="headerlink" title="创建虚拟线程"></a>创建虚拟线程</h4><figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">try</span> (<span class="type">var</span> <span class="variable">executor</span> <span class="operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) &#123;</span><br><span class="line">    IntStream.range(<span class="number">0</span>, <span class="number">10_000</span>).forEach(i -&gt; &#123;</span><br><span class="line">        executor.submit(() -&gt; &#123;</span><br><span class="line">            Thread.sleep(Duration.ofSeconds(<span class="number">1</span>));</span><br><span class="line">            <span class="keyword">return</span> i;</span><br><span class="line">        &#125;);</span><br><span class="line">    &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h4 id="虚拟线程的特点"><a href="#虚拟线程的特点" class="headerlink" title="虚拟线程的特点"></a>虚拟线程的特点</h4><ul>
-<li>虚拟线程是由JVM管理的轻量级线程。</li>
-<li>虚拟线程不需要任何显式分配或调度。</li>
-<li>虚拟线程非常适合I/O密集型任务或需要大量并行性的任务。</li>
-<li>虚拟线程也可以用来实现异步操作。</li>
-</ul>
-<h3 id="二、记录模式"><a href="#二、记录模式" class="headerlink" title="二、记录模式"></a>二、记录模式</h3><h4 id="记录模式的含义"><a href="#记录模式的含义" class="headerlink" title="记录模式的含义"></a>记录模式的含义</h4><p>记录模式是记录模式匹配的语法糖，它允许将记录类型与模式匹配。记录模式匹配允许将记录类型与模式匹配，从而允许将记录类型与模式匹配。</p>
-<h3 id="三、Switch的模式匹配"><a href="#三、Switch的模式匹配" class="headerlink" title="三、Switch的模式匹配"></a>三、Switch的模式匹配</h3><h4 id="Switch的模式匹配的含义"><a href="#Switch的模式匹配的含义" class="headerlink" title="Switch的模式匹配的含义"></a>Switch的模式匹配的含义</h4><p>switch 通过表达式和语句的模式匹配增强 Java 编程语言。扩展模式匹配switch允许针对多个模式测试表达式，每个模式都有一个特定的操作，以便可以简洁、安全地表达复杂的面向数据的查询。</p>
-]]></content>
+    <title>C10K与C10M问题</title>
+    <url>/2023/04/12/C10K%E4%B8%8EC10M%E9%97%AE%E9%A2%98/</url>
+    <content><![CDATA[<h2 id="C10K与C10M问题"><a href="#C10K与C10M问题" class="headerlink" title="C10K与C10M问题"></a>C10K与C10M问题</h2><h3 id="C10K"><a href="#C10K" class="headerlink" title="C10K"></a>C10K</h3><p>C10K 问题是一个优化网络套接字以同时处理大量客户端连接的问题。<br>C10K 表示处理 10000 个并发连接（与每秒请求数相似，但更强调有效的连接）。<br><img src="/img/blog/tree.png" alt="流程图"><br><a href="https://jaminzhang.github.io/web/C10K-problem/">https://jaminzhang.github.io/web/C10K-problem/</a></p>
+<!-- ```mermaid
+sequenceDiagram
+    participant dotcom
+    participant iframe
+    participant viewscreen
+    dotcom->>iframe: loads html w/ iframe url
+    iframe->>viewscreen: request template
+    viewscreen->>iframe: html & javascript
+    iframe->>dotcom: iframe ready
+    dotcom->>iframe: set mermaid data on iframe
+    iframe->>iframe: render mermaid
+``` -->]]></content>
       <categories>
         <category>技术</category>
       </categories>
       <tags>
-        <tag>Java</tag>
+        <tag>高并发</tag>
       </tags>
   </entry>
   <entry>
@@ -43,27 +43,26 @@
       </tags>
   </entry>
   <entry>
-    <title>一、大数据学习</title>
-    <url>/2023/11/02/%E4%B8%80%E3%80%81%E5%A4%A7%E6%95%B0%E6%8D%AE%E5%AD%A6%E4%B9%A0/</url>
-    <content><![CDATA[<h1 id="一、大数据学习"><a href="#一、大数据学习" class="headerlink" title="一、大数据学习"></a>一、大数据学习</h1><h2 id="Hadoop"><a href="#Hadoop" class="headerlink" title="Hadoop"></a>Hadoop</h2><p>Hadoop主要包含三大组件：HDFS+MapReduce+YARN</p>
-<h2 id="Hadoop的核心HDFS"><a href="#Hadoop的核心HDFS" class="headerlink" title="Hadoop的核心HDFS"></a>Hadoop的核心HDFS</h2><p>HDFS（Hadoop Distributed File System）是一个分布式文件系统，用于存储海量数据。</p>
-<h3 id="1-特点"><a href="#1-特点" class="headerlink" title="1. 特点"></a>1. 特点</h3><ul>
-<li>数据自动保存多个副本，且副本之间可自动备份</li>
-<li>数据自动切分，可按数据块存储到多个节点</li>
-<li>数据自动恢复</li>
-<li>数据高容错性</li>
+    <title>JDK 21新特性</title>
+    <url>/2023/10/11/JDK%2021%E6%96%B0%E7%89%B9%E6%80%A7/</url>
+    <content><![CDATA[<h1 id="JDK-21新特性"><a href="#JDK-21新特性" class="headerlink" title="JDK 21新特性"></a>JDK 21新特性</h1><p><strong>Java 21，下一个 LTS 版本，提供虚拟线程、记录模式和模式匹配该版本</strong></p>
+<h2 id="最重要的三大特性"><a href="#最重要的三大特性" class="headerlink" title="最重要的三大特性"></a>最重要的三大特性</h2><h3 id="一、虚拟线程"><a href="#一、虚拟线程" class="headerlink" title="一、虚拟线程"></a>一、虚拟线程</h3><h4 id="虚拟线程的含义"><a href="#虚拟线程的含义" class="headerlink" title="虚拟线程的含义"></a>虚拟线程的含义</h4><p>虚拟线程便宜且充足，因此永远不应该被池化：应该为每个应用程序任务创建一个新的虚拟线程。因此，大多数虚拟线程都是短暂的，并且具有浅层调用堆栈，只执行单个 HTTP 客户端调用或单个 JDBC 查询。相比之下，平台线程重量级且昂贵，因此通常必须进行池化。它们往往寿命很长，具有很深的调用堆栈，并且在许多任务之间共享。</p>
+<p>总之，虚拟线程保留了可靠的每个请求线程风格，该风格与 Java 平台的设计相协调，同时最佳地利用了可用的硬件。使用虚拟线程不需要学习新概念，尽管它可能需要放弃为应对当今线程的高成本而养成的习惯。虚拟线程不仅可以帮助应用程序开发人员，还可以帮助框架设计人员提供易于使用的 API，这些 API 与平台的设计兼容，而不影响可扩展性。</p>
+<h3 id="虚拟线程的用法"><a href="#虚拟线程的用法" class="headerlink" title="虚拟线程的用法"></a>虚拟线程的用法</h3><h4 id="创建虚拟线程"><a href="#创建虚拟线程" class="headerlink" title="创建虚拟线程"></a>创建虚拟线程</h4><figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">try</span> (<span class="type">var</span> <span class="variable">executor</span> <span class="operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) &#123;</span><br><span class="line">    IntStream.range(<span class="number">0</span>, <span class="number">10_000</span>).forEach(i -&gt; &#123;</span><br><span class="line">        executor.submit(() -&gt; &#123;</span><br><span class="line">            Thread.sleep(Duration.ofSeconds(<span class="number">1</span>));</span><br><span class="line">            <span class="keyword">return</span> i;</span><br><span class="line">        &#125;);</span><br><span class="line">    &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h4 id="虚拟线程的特点"><a href="#虚拟线程的特点" class="headerlink" title="虚拟线程的特点"></a>虚拟线程的特点</h4><ul>
+<li>虚拟线程是由JVM管理的轻量级线程。</li>
+<li>虚拟线程不需要任何显式分配或调度。</li>
+<li>虚拟线程非常适合I/O密集型任务或需要大量并行性的任务。</li>
+<li>虚拟线程也可以用来实现异步操作。</li>
 </ul>
-<h3 id="2-组成"><a href="#2-组成" class="headerlink" title="2. 组成"></a>2. 组成</h3><ul>
-<li>NameNode：负责管理文件元数据，包括文件路径、权限、副本数等</li>
-<li>DataNode：负责管理本地文件存储，包括文件块的存储和恢复</li>
-<li>SecondaryNameNode：辅助NameNode，分担其工作量</li>
-</ul>
+<h3 id="二、记录模式"><a href="#二、记录模式" class="headerlink" title="二、记录模式"></a>二、记录模式</h3><h4 id="记录模式的含义"><a href="#记录模式的含义" class="headerlink" title="记录模式的含义"></a>记录模式的含义</h4><p>记录模式是记录模式匹配的语法糖，它允许将记录类型与模式匹配。记录模式匹配允许将记录类型与模式匹配，从而允许将记录类型与模式匹配。</p>
+<h3 id="三、Switch的模式匹配"><a href="#三、Switch的模式匹配" class="headerlink" title="三、Switch的模式匹配"></a>三、Switch的模式匹配</h3><h4 id="Switch的模式匹配的含义"><a href="#Switch的模式匹配的含义" class="headerlink" title="Switch的模式匹配的含义"></a>Switch的模式匹配的含义</h4><p>switch 通过表达式和语句的模式匹配增强 Java 编程语言。扩展模式匹配switch允许针对多个模式测试表达式，每个模式都有一个特定的操作，以便可以简洁、安全地表达复杂的面向数据的查询。</p>
 ]]></content>
       <categories>
         <category>技术</category>
       </categories>
       <tags>
-        <tag>大数据</tag>
+        <tag>Java</tag>
       </tags>
   </entry>
   <entry>
@@ -149,49 +148,14 @@
       </tags>
   </entry>
   <entry>
-    <title>C10K与C10M问题</title>
-    <url>/2023/04/12/C10K%E4%B8%8EC10M%E9%97%AE%E9%A2%98/</url>
-    <content><![CDATA[<h2 id="C10K与C10M问题"><a href="#C10K与C10M问题" class="headerlink" title="C10K与C10M问题"></a>C10K与C10M问题</h2><h3 id="C10K"><a href="#C10K" class="headerlink" title="C10K"></a>C10K</h3><p>C10K 问题是一个优化网络套接字以同时处理大量客户端连接的问题。<br>C10K 表示处理 10000 个并发连接（与每秒请求数相似，但更强调有效的连接）。<br><img src="https://fastly.jsdelivr.net/gh/BigBangz/spring-cloud-domo@master/src/main/resources/image/document/1697869489659tree.png" alt="流程图"><br><a href="https://jaminzhang.github.io/web/C10K-problem/">https://jaminzhang.github.io/web/C10K-problem/</a></p>
-<!-- ```mermaid
-sequenceDiagram
-    participant dotcom
-    participant iframe
-    participant viewscreen
-    dotcom->>iframe: loads html w/ iframe url
-    iframe->>viewscreen: request template
-    viewscreen->>iframe: html & javascript
-    iframe->>dotcom: iframe ready
-    dotcom->>iframe: set mermaid data on iframe
-    iframe->>iframe: render mermaid
-``` -->]]></content>
-      <categories>
-        <category>技术</category>
-      </categories>
-      <tags>
-        <tag>高并发</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于博客的命令</title>
-    <url>/2023/01/08/%E5%85%B3%E4%BA%8E%E5%8D%9A%E5%AE%A2%E7%9A%84%E5%91%BD%E4%BB%A4/</url>
-    <content><![CDATA[<h2 id="命令"><a href="#命令" class="headerlink" title="命令"></a>命令</h2><h3 id="安装前注意事项（个人踩过的坑）"><a href="#安装前注意事项（个人踩过的坑）" class="headerlink" title="安装前注意事项（个人踩过的坑）"></a>安装前注意事项（个人踩过的坑）</h3><p>1、node、npm最好更新最新版本<br>&emsp;● node升级特别注意</p>
-<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line"># windows环境下 <span class="built_in">cmd</span>命名行下执行命令，查看node服务安装位置</span><br><span class="line">where node</span><br><span class="line"># 下载安装包替换路径完成升级</span><br></pre></td></tr></table></figure>
+    <title></title>
+    <url>/2026/09/20/Spring%E5%AD%A6%E4%B9%A0/</url>
+    <content><![CDATA[<h2 id="Spring-mvc流程"><a href="#Spring-mvc流程" class="headerlink" title="Spring mvc流程"></a>Spring mvc流程</h2><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sequenceDiagram</span><br><span class="line">    participant 用户 as User</span><br><span class="line">    participant 浏览器 as Browser</span><br><span class="line">    participant DispatcherServlet as DispatcherServlet</span><br><span class="line">    participant HandlerMapping as HandlerMapping</span><br><span class="line">    participant Controller as Controller</span><br><span class="line">    participant ModelAndView as ModelAndView</span><br><span class="line">    participant ViewResolver as ViewResolver</span><br><span class="line">    participant 视图 as View</span><br><span class="line"></span><br><span class="line">    用户 -&gt;&gt; 浏览器:发送请求</span><br><span class="line">    浏览器 -&gt;&gt; DispatcherServlet: 请求到达</span><br><span class="line">    DispatcherServlet -&gt;&gt; HandlerMapping: 请求映射</span><br><span class="line">    HandlerMapping --&gt;&gt; DispatcherServlet: 返回处理器(Controller)</span><br><span class="line">    DispatcherServlet -&gt;&gt; Controller: 调用处理器方法</span><br><span class="line">    Controller -&gt;&gt; ModelAndView: 处理请求并返回结果</span><br><span class="line">    ModelAndView --&gt;&gt; DispatcherServlet: 返回模型和视图</span><br><span class="line">    DispatcherServlet -&gt;&gt; ViewResolver: 解析视图</span><br><span class="line">    ViewResolver --&gt;&gt; DispatcherServlet: 返回视图对象</span><br><span class="line">    DispatcherServlet -&gt;&gt; 视图: 渲染视图</span><br><span class="line">    视图 --&gt;&gt; 浏览器: 显示响应内容</span><br><span class="line"></span><br></pre></td></tr></table></figure>
 
-<p>2、不清楚的地方看看<br>官方文档：<a href="https://hexo.io/zh-cn/">https://hexo.io/zh-cn/</a><br>具体模版文档（以butterfly为例）：<a href="https://butterfly.js.org/">https://butterfly.js.org/</a></p>
-<h3 id="新建文章"><a href="#新建文章" class="headerlink" title="新建文章"></a>新建文章</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="打包发布"><a href="#打包发布" class="headerlink" title="打包发布"></a>打包发布</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 清理</span></span><br><span class="line">$ hexo clean </span><br><span class="line"><span class="comment"># 构建</span></span><br><span class="line">$ hexo g</span><br><span class="line"><span class="comment"># 预览</span></span><br><span class="line">$ hexo s</span><br><span class="line"><span class="comment"># 如果是新创建的 需要执行</span></span><br><span class="line">$ npm install hexo-deployer-git --save</span><br><span class="line"><span class="comment"># 打包 发布</span></span><br><span class="line">$ hexo d</span><br></pre></td></tr></table></figure>
-
-<h3 id="遇到的问题"><a href="#遇到的问题" class="headerlink" title="遇到的问题"></a>遇到的问题</h3><h4 id="1、hexo-d打包时显示-ERROR-Deployer-not-found-git"><a href="#1、hexo-d打包时显示-ERROR-Deployer-not-found-git" class="headerlink" title="1、hexo d打包时显示 ERROR Deployer not found: git"></a>1、hexo d打包时显示 ERROR Deployer not found: git</h4><p>如下图<br><img src="https://github.com/BigBangz/spring-cloud-domo/blob/master/src/main/resources/image/img2.png?raw=true" alt="img2.png"><br>原因：需要安装hexo-deployer-git(hexo git部署工具) </p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ npm install hexo-deployer-git --save</span><br></pre></td></tr></table></figure>
-<p>完美解决<br><img src="https://github.com/BigBangz/spring-cloud-domo/blob/master/src/main/resources/image/img.png?raw=true" alt="img.png"></p>
+<h2 id="Spring-boot流程"><a href="#Spring-boot流程" class="headerlink" title="Spring boot流程"></a>Spring boot流程</h2><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sequenceDiagram</span><br><span class="line">    participant 用户</span><br><span class="line">    participant SpringApplication</span><br><span class="line">    participant 配置类</span><br><span class="line">    participant Bean</span><br><span class="line">    用户-&gt;&gt;SpringApplication: run()</span><br><span class="line">    SpringApplication-&gt;&gt;SpringApplication: 创建SpringApplication对象</span><br><span class="line">    SpringApplication-&gt;&gt;配置类:加载配置文件</span><br><span class="line">    配置类--&gt;&gt;SpringApplication: 返回配置信息</span><br><span class="line">    SpringApplication-&gt;&gt;Bean: 扫描注解，找到需要管理的Bean</span><br><span class="line">    Bean--&gt;&gt;SpringApplication: 返回Bean实例</span><br><span class="line">    SpringApplication-&gt;&gt;用户:启动成功</span><br></pre></td></tr></table></figure>
+<h2 id="Spring-AOP流程"><a href="#Spring-AOP流程" class="headerlink" title="Spring AOP流程"></a>Spring AOP流程</h2><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sequenceDiagram</span><br><span class="line">    participant 用户</span><br><span class="line">    participant SpringApplication</span><br><span class="line">    participant AOP代理类</span><br><span class="line">    participant 目标对象</span><br><span class="line">    用户-&gt;&gt;SpringApplication: run()</span><br><span class="line">    SpringApplication-&gt;&gt;SpringApplication: 创建SpringApplication对象</span><br><span class="line">    SpringApplication-&gt;&gt;AOP代理类: 生成代理对象</span><br><span class="line">    AOP代理类-&gt;&gt;目标对象: 调用目标方法</span><br><span class="line">    alt 目标方法执行成功</span><br><span class="line">        AOP代理类--&gt;&gt;用户: 返回执行结果</span><br><span class="line">    else 目标方法执行异常</span><br><span class="line">        AOP代理类--&gt;&gt;用户: 抛出异常</span><br><span class="line">    end</span><br></pre></td></tr></table></figure>
+<h2 id="sss"><a href="#sss" class="headerlink" title="sss"></a>sss</h2><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">Title: 标题: 复杂使用</span><br><span class="line">对象A-&gt;对象B: 对象B你好吗?（请求）</span><br><span class="line">Note right of 对象B: 对象B的描述</span><br><span class="line">Note left of 对象A: 对象A的描述(提示)</span><br><span class="line">对象B--&gt;对象A: 我很好(响应)</span><br><span class="line">对象B-&gt;小三: 你好吗</span><br><span class="line">小三--&gt;&gt;对象A: 对象B找我了</span><br><span class="line">对象A-&gt;对象B: 你真的好吗？</span><br><span class="line">Note over 小三,对象B: 我们是朋友</span><br><span class="line">participant C</span><br><span class="line">Note right of C: 没人陪我玩</span><br></pre></td></tr></table></figure>
 ]]></content>
-      <categories>
-        <category>技术问题</category>
-      </categories>
-      <tags>
-        <tag>问题记录</tag>
-      </tags>
   </entry>
   <entry>
     <title>k8s网络</title>
@@ -217,6 +181,30 @@ sequenceDiagram
       </categories>
       <tags>
         <tag>云计算</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>一、大数据学习</title>
+    <url>/2023/11/02/%E4%B8%80%E3%80%81%E5%A4%A7%E6%95%B0%E6%8D%AE%E5%AD%A6%E4%B9%A0/</url>
+    <content><![CDATA[<h1 id="一、大数据学习"><a href="#一、大数据学习" class="headerlink" title="一、大数据学习"></a>一、大数据学习</h1><h2 id="Hadoop"><a href="#Hadoop" class="headerlink" title="Hadoop"></a>Hadoop</h2><p>Hadoop主要包含三大组件：HDFS+MapReduce+YARN</p>
+<h2 id="Hadoop的核心HDFS"><a href="#Hadoop的核心HDFS" class="headerlink" title="Hadoop的核心HDFS"></a>Hadoop的核心HDFS</h2><p>HDFS（Hadoop Distributed File System）是一个分布式文件系统，用于存储海量数据。</p>
+<h3 id="1-特点"><a href="#1-特点" class="headerlink" title="1. 特点"></a>1. 特点</h3><ul>
+<li>数据自动保存多个副本，且副本之间可自动备份</li>
+<li>数据自动切分，可按数据块存储到多个节点</li>
+<li>数据自动恢复</li>
+<li>数据高容错性</li>
+</ul>
+<h3 id="2-组成"><a href="#2-组成" class="headerlink" title="2. 组成"></a>2. 组成</h3><ul>
+<li>NameNode：负责管理文件元数据，包括文件路径、权限、副本数等</li>
+<li>DataNode：负责管理本地文件存储，包括文件块的存储和恢复</li>
+<li>SecondaryNameNode：辅助NameNode，分担其工作量</li>
+</ul>
+]]></content>
+      <categories>
+        <category>技术</category>
+      </categories>
+      <tags>
+        <tag>大数据</tag>
       </tags>
   </entry>
   <entry>
@@ -295,28 +283,297 @@ table th:nth-of-type(5) {
       </tags>
   </entry>
   <entry>
-    <title>衡量算法效率</title>
-    <url>/2023/02/07/%E8%A1%A1%E9%87%8F%E7%AE%97%E6%B3%95%E7%9A%84%E6%96%B9%E5%BC%8F/</url>
-    <content><![CDATA[<h1 id="衡量算法效率的方式"><a href="#衡量算法效率的方式" class="headerlink" title="衡量算法效率的方式"></a>衡量算法效率的方式</h1><h2 id="时间复杂度"><a href="#时间复杂度" class="headerlink" title="时间复杂度"></a>时间复杂度</h2><p>时间复杂度是指算法执行所需要的时间，通常用大 O表示。它描述了算法执行时间随着输入大小增加而增长的趋势。<br>简单来说：时间复杂度描述了算法运行所需的时间和输入数据规模之间的关系  </p>
-<p>$O=log_{数据规模}（2*{运行所需时间}）$</p>
-<h3 id="常见的时间复杂度"><a href="#常见的时间复杂度" class="headerlink" title="常见的时间复杂度"></a>常见的时间复杂度</h3><p>● 常数阶（$O^1$）：无论输入大小如何，算法的执行时间都保持不变。<br>● 线性阶（$O^n$）：算法的执行时间与输入大小成正比。<br>● 对数阶（$Olog^n$）：算法的执行时间与输入大小的对数成正比。<br>● 平方阶（$On^2$）：算法的执行时间与输入大小的平方成正比。<br>● 指数阶（$O2^n$）：算法的执行时间随着输入大小呈指数级别增长。 通常情况下，我们希望算法的时间复杂度尽可能低，因为这意味着算法执行所需的时间更少。  </p>
-<h3 id="常见的空间复杂度"><a href="#常见的空间复杂度" class="headerlink" title="常见的空间复杂度"></a>常见的空间复杂度</h3><p>空间复杂度是指算法执行所需的内存空间大小，通常也用大 O（O）表示。它描述了算法执行时使用的额外内存随着输入大小增加而增长的趋势。<br>常见的空间复杂度有：<br>● 常数阶（$O^1$）：算法的内存使用量不随输入大小而变化。<br>● 线性阶（$O^n$）：算法的内存使用量与输入大小成正比。<br>● 对数阶（$Olog^n$）：算法的内存使用量与输入大小的对数成正比。<br>● 平方阶（$O2^n$）：算法的内存使用量与输入大小的平方成正比。通常情况下，我们希望算法的空间复杂度尽可能低，因为这意味着算法执行所需的内存更少。</p>
-<h3 id="计算时间复杂度的过程"><a href="#计算时间复杂度的过程" class="headerlink" title="计算时间复杂度的过程"></a>计算时间复杂度的过程</h3><p>计算时间复杂度的过程通常分为以下几个步骤：</p>
-<ol>
-<li>确定算法的基本操作<br>首先需要确定算法中每一条语句的执行次数，也就是算法的基本操作。比如，在一个 for 循环中，循环体内的操作就是算法的基本操作。</li>
-<li>分析最坏情况下的执行次数<br>然后需要分析算法在最坏情况下的执行次数，也就是算法的最坏时间复杂度。为了保证算法在不同情况下都能够高效地运行，通常使用最坏时间复杂度来衡量算法的效率。</li>
-<li>使用大 O 符号表示时间复杂度<br>最后，使用大 O 符号表示算法的时间复杂度。通常将算法的执行次数与输入数据规模 n 的关系表示为一个函数 f(n)，然后使用大 O 符号来描述这个函数的增长趋势。例如，如果算法的执行次数与输入数据规模 n 成正比，那么它的时间复杂度就可以表示为 O(n)。<br>总的来说，计算时间复杂度需要对算法进行仔细分析，并结合算法的基本操作和输入数据规模来确定</li>
-</ol>
-<h3 id="总结下：什么是好算法，什么是坏算法？"><a href="#总结下：什么是好算法，什么是坏算法？" class="headerlink" title="总结下：什么是好算法，什么是坏算法？"></a>总结下：什么是好算法，什么是坏算法？</h3><ol>
-<li><strong>时间复杂度</strong>代表<strong>执行时间</strong>，<strong>空间复杂度</strong>代表<strong>占用的内存空间</strong>  </li>
-<li>执行时间越短，占用的内存空间越小。一般都是<strong>好算法</strong>，反之则是<strong>坏算法</strong></li>
-</ol>
+    <title>关于博客的命令</title>
+    <url>/2023/01/08/%E5%85%B3%E4%BA%8E%E5%8D%9A%E5%AE%A2%E7%9A%84%E5%91%BD%E4%BB%A4/</url>
+    <content><![CDATA[<h2 id="命令"><a href="#命令" class="headerlink" title="命令"></a>命令</h2><h3 id="安装前注意事项（个人踩过的坑）"><a href="#安装前注意事项（个人踩过的坑）" class="headerlink" title="安装前注意事项（个人踩过的坑）"></a>安装前注意事项（个人踩过的坑）</h3><p>1、node、npm最好更新最新版本<br>&emsp;● node升级特别注意</p>
+<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line"># windows环境下 <span class="built_in">cmd</span>命名行下执行命令，查看node服务安装位置</span><br><span class="line">where node</span><br><span class="line"># 下载安装包替换路径完成升级</span><br></pre></td></tr></table></figure>
+
+<p>2、不清楚的地方看看<br>官方文档：<a href="https://hexo.io/zh-cn/">https://hexo.io/zh-cn/</a><br>具体模版文档（以butterfly为例）：<a href="https://butterfly.js.org/">https://butterfly.js.org/</a></p>
+<h3 id="新建文章"><a href="#新建文章" class="headerlink" title="新建文章"></a>新建文章</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="打包发布"><a href="#打包发布" class="headerlink" title="打包发布"></a>打包发布</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 清理</span></span><br><span class="line">$ hexo clean </span><br><span class="line"><span class="comment"># 构建</span></span><br><span class="line">$ hexo g</span><br><span class="line"><span class="comment"># 预览</span></span><br><span class="line">$ hexo s</span><br><span class="line"><span class="comment"># 如果是新创建的 需要执行</span></span><br><span class="line">$ npm install hexo-deployer-git --save</span><br><span class="line"><span class="comment"># 打包 发布</span></span><br><span class="line">$ hexo d</span><br></pre></td></tr></table></figure>
+
+<h3 id="遇到的问题"><a href="#遇到的问题" class="headerlink" title="遇到的问题"></a>遇到的问题</h3><h4 id="1、hexo-d打包时显示-ERROR-Deployer-not-found-git"><a href="#1、hexo-d打包时显示-ERROR-Deployer-not-found-git" class="headerlink" title="1、hexo d打包时显示 ERROR Deployer not found: git"></a>1、hexo d打包时显示 ERROR Deployer not found: git</h4><p>如下图<br><img src="https://github.com/BigBangz/spring-cloud-domo/blob/master/src/main/resources/image/img2.png?raw=true" alt="img2.png"><br>原因：需要安装hexo-deployer-git(hexo git部署工具) </p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ npm install hexo-deployer-git --save</span><br></pre></td></tr></table></figure>
+<p>完美解决<br><img src="https://github.com/BigBangz/spring-cloud-domo/blob/master/src/main/resources/image/img.png?raw=true" alt="img.png"></p>
+]]></content>
+      <categories>
+        <category>技术问题</category>
+      </categories>
+      <tags>
+        <tag>问题记录</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>分布式事务解决方案</title>
+    <url>/2023/10/12/%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88/</url>
+    <content><![CDATA[<h2 id="分布式事务解决方案"><a href="#分布式事务解决方案" class="headerlink" title="分布式事务解决方案"></a>分布式事务解决方案</h2><h3 id="一、分布式事务的产生"><a href="#一、分布式事务的产生" class="headerlink" title="一、分布式事务的产生"></a>一、分布式事务的产生</h3><p>随着时代的发展，企业级应用的规模、数据量和复杂度不断增加，传统的单体数据库无法应对这些变化，分布式数据库应运而生。于此同时也带来了一系列新问题：<strong>跨库事务</strong>、<strong>全局性数据一致性</strong>、<strong>负载均衡</strong>、<strong>复杂SQL</strong>。  </p>
+<p><strong>发展路径：</strong><br><strong>传统单体数据库</strong> $\Longrightarrow$ <strong>基于中间件的分库分表</strong>  $\Longrightarrow$ <strong>分布式数据库</strong><br><strong>分布式数据库：</strong> 通常是地理上分散而逻辑上集中的数据库系统</p>
+<h3 id="二、分布式事务的难点"><a href="#二、分布式事务的难点" class="headerlink" title="二、分布式事务的难点"></a>二、分布式事务的难点</h3><h4 id="ACID问题：原子性、一致性、隔离性、持久性"><a href="#ACID问题：原子性、一致性、隔离性、持久性" class="headerlink" title="ACID问题：原子性、一致性、隔离性、持久性"></a>ACID问题：原子性、一致性、隔离性、持久性</h4><table>
+<thead>
+<tr>
+<th align="center">问题</th>
+<th align="center">场景</th>
+<th align="center">解决方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">原子性</td>
+<td align="center">一个事务如何保证在多台机器，多个数据分片的修改提交，都提交全部成功，或者提交全部失败？</td>
+<td align="center">两阶段提交（2PC）、三阶段提交（3PC）</td>
+</tr>
+<tr>
+<td align="center">一致性</td>
+<td align="center">数据分片后，如何保证数据的一致和完整？</td>
+<td align="center">paxos协议、raft协议</td>
+</tr>
+<tr>
+<td align="center">隔离性</td>
+<td align="center">多个机器多个事务之间的脏读、不可重复读、幻读问题</td>
+<td align="center">MVCC版本控制</td>
+</tr>
+<tr>
+<td align="center">持久性</td>
+<td align="center">一个事务提交后需要将数据同步到其他节点，如何保证主节点宕机的情况下，其他节点仍能将事务恢复过来？</td>
+<td align="center">多副本复制技术、分布式事务日志</td>
+</tr>
+</tbody></table>
+<h3 id="三、分布式事务【原子性】解决方案"><a href="#三、分布式事务【原子性】解决方案" class="headerlink" title="三、分布式事务【原子性】解决方案"></a>三、分布式事务【原子性】解决方案</h3><h4 id="1-两阶段提交（2PC）"><a href="#1-两阶段提交（2PC）" class="headerlink" title="1.两阶段提交（2PC）"></a>1.两阶段提交（2PC）</h4><p>两阶段提交是一种经典的分布式事务解决方案。在第一阶段，协调者询问所有参与者是否准备提交事务；只有在所有参与者都回复“准备好”时，协调者才在第二阶段通知所有参与者提交事务。然而，2PC在面对系统故障和网络故障时可能出现脑裂(split-brain)问题，从而引发数据不一致。</p>
+<h4 id="2-三阶段提交（3PC）"><a href="#2-三阶段提交（3PC）" class="headerlink" title="2.三阶段提交（3PC）"></a>2.三阶段提交（3PC）</h4><p>为解决2PC的脑裂问题，出现了三阶段提交。在第三阶段，协调者询问所有参与者是否完成事务提交；只有当所有参与者都回复“完成”时，协调者才通知所有参与者提交事务。否则，根据参与者的回复进行相应处理。然而，3PC在面对网络延迟和消息丢失的情况下可能引发问题。</p>
+<h4 id="3-补偿事务（Compensating-Transactions）"><a href="#3-补偿事务（Compensating-Transactions）" class="headerlink" title="3.补偿事务（Compensating Transactions）"></a>3.补偿事务（Compensating Transactions）</h4><p>补偿事务是另一种分布式事务解决方案。当某个参与者的事务处理失败时，协调者会通知其他参与者执行补偿事务来弥补损失。补偿事务通常是一组逆操作，用于撤销或回滚之前执行的事务操作。这种方案能够解决脑裂问题和网络故障问题，但需要手动编写补偿逻辑，增加了开发成本和维护成本。</p>
+<h4 id="4-分布式事务管理器（Distributed-Transaction-Manager）"><a href="#4-分布式事务管理器（Distributed-Transaction-Manager）" class="headerlink" title="4.分布式事务管理器（Distributed Transaction Manager）"></a>4.分布式事务管理器（Distributed Transaction Manager）</h4><p>分布式事务管理器是一种自动化的解决方案，用于管理分布式事务的全生命周期。它能够协调不同数据库或数据存储之间的操作，处理分布式事务的提交、回滚等操作。常见的分布式事务管理器包括Java Transaction API (JTA)、Java Transaction Service (JTS) 和 Atomikos 等。</p>
+<h3 id="四、分布式事务【隔离性】解决方案"><a href="#四、分布式事务【隔离性】解决方案" class="headerlink" title="四、分布式事务【隔离性】解决方案"></a>四、分布式事务【隔离性】解决方案</h3><h4 id="1-MVCC版本控制"><a href="#1-MVCC版本控制" class="headerlink" title="1.MVCC版本控制"></a>1.MVCC版本控制</h4><p>MVCC（Multi-Version Concurrency Control）是一种基于乐观锁的并发控制方法。它为每个事务分配一个版本号，当事务开始时，将当前事务的版本号作为行版本号，并将其与行中的当前版本进行比较。如果版本号相同，则可以更新行；否则，需要回滚事务。MVCC能够解决脏读、不可重复读和幻读等问题，但MVCC需要数据库支持事务隔离级别，并且需要数据库支持行级锁。</p>
+<h4 id="2-分布式锁"><a href="#2-分布式锁" class="headerlink" title="2.分布式锁"></a>2.分布式锁</h4><p>分布式锁是一种基于锁机制的并发控制方法。它为每个事务分配一个锁，当事务开始时，将锁作为行版本号，并将其与行中的当前版本进行比较。如果版本号相同，则可以更新行；否则，需要回滚事务。分布式锁能够解决脏读、不可重复读和幻读等问题，但分布式锁需要数据库支持事务隔离级别，并且需要数据库支持行级锁。</p>
+<h3 id="五、分布式事务模型"><a href="#五、分布式事务模型" class="headerlink" title="五、分布式事务模型"></a>五、分布式事务模型</h3><h4 id="1-全局事务管理器GTM"><a href="#1-全局事务管理器GTM" class="headerlink" title="1.全局事务管理器GTM"></a>1.全局事务管理器GTM</h4><p>全局事务管理器GTM(Global Transaction Manager)是分布式事务管理器的一种实现，它能够管理分布式事务的全生命周期，包括事务的提交、回滚等操作。GTM能够解决分布式事务的隔离性，但需要数据库支持事务隔离级别。</p>
+<h4 id="2-谷歌Percolator"><a href="#2-谷歌Percolator" class="headerlink" title="2.谷歌Percolator"></a>2.谷歌Percolator</h4><p>Percolator 通过一个全局的授时服务器 TSO 给予事务一个全局的时间戳来解决分布式环境下事务的全局时序问题；通过经典的两阶段提交来解决分布式事务原子提交的问题。Percolator 不仅仅是一个改进版的两阶段提交，它涵盖的内容更多，可以认为是一个完整的分布式事务解决方案，它还包括了依据全局时间戳实现 Snapshot Isolation 隔离级别的并发控制协议，并给出了在故障发生如何进行自动 failover 的细节</p>
+<h3 id="六、性能优化与监控"><a href="#六、性能优化与监控" class="headerlink" title="六、性能优化与监控"></a>六、性能优化与监控</h3><h4 id="性能优化"><a href="#性能优化" class="headerlink" title="性能优化"></a>性能优化</h4><p>分布式事务的性能优化也是至关重要的。以下是一些性能优化的技巧：</p>
+<p>（1）选择合适的隔离级别：不同的隔离级别可能导致锁竞争和数据库连接的增加。因此，应根据具体业务需求选择合适的隔离级别，例如READ COMMITTED或REPEATABLE READ。</p>
+<p>（2）优化数据访问逻辑：避免在事务中执行不必要的查询和更新操作。对于大型数据集，应分批处理而不是一次性处理。</p>
+<p>（3）使用索引和缓存：为数据库表的关键字段创建索引，以提高查询效率。同时，利用缓存技术减少对数据库的频繁访问。</p>
+<p>（4）调整事务超时时间：根据具体业务需求和系统负载情况，合理设置事务超时时间，以避免长时间占用数据库连接。</p>
+<h4 id="监控与调优"><a href="#监控与调优" class="headerlink" title="监控与调优"></a>监控与调优</h4><p>为了确保分布式事务的稳定性和性能，应实施有效的监控和调优措施。以下是一些监控和调优的建议：</p>
+<p>（1）监控数据库连接池：密切关注数据库连接池的状态和性能，确保连接池中的连接得到充分利用，避免空闲连接过多占用资源。</p>
+<p>（2）监控事务处理速度：通过收集和分析事务处理的速度数据，找出性能瓶颈并进行针对性优化。</p>
+<p>（3）利用日志和诊断信息：记录日志并收集诊断信息，以便在出现问题时迅速定位和解决问题。</p>
+<p>（4）定期进行系统性能评估：定期进行系统性能评估，以便及时发现和解决潜在的性能问题。</p>
+<style>
+table th:first-of-type {
+    width: 10%;
+}
+table th:nth-of-type(2) {
+    width: 30%;
+}
+table th:nth-of-type(3) {
+    width: 30%;
+}
+table th:nth-of-type(4) {
+    width: 30%;
+}
+</style>
 ]]></content>
       <categories>
         <category>技术</category>
       </categories>
       <tags>
-        <tag>算法</tag>
+        <tag>分布式</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>分布式数据库 数据迁移同步工具</title>
+    <url>/2023/10/20/%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93%20%E6%95%B0%E6%8D%AE%E8%BF%81%E7%A7%BB%E5%90%8C%E6%AD%A5%E5%B7%A5%E5%85%B7/</url>
+    <content><![CDATA[<h1 id="分布式数据库-数据迁移同步工具"><a href="#分布式数据库-数据迁移同步工具" class="headerlink" title="分布式数据库 数据迁移同步工具"></a>分布式数据库 数据迁移同步工具</h1><h2 id="TiDB数据迁移同步工具"><a href="#TiDB数据迁移同步工具" class="headerlink" title="TiDB数据迁移同步工具"></a>TiDB数据迁移同步工具</h2><h3 id="一、TiDB-Data-Migration-DM"><a href="#一、TiDB-Data-Migration-DM" class="headerlink" title="一、TiDB Data Migration (DM)"></a>一、TiDB Data Migration (DM)</h3><h4 id="DM-的使用场景："><a href="#DM-的使用场景：" class="headerlink" title="DM 的使用场景："></a>DM 的使用场景：</h4><ul>
+<li>兼容 从MySQL 的单一实例中全量和增量迁移数据到 TiDB</li>
+<li>将小数据量（小于 1 TB）分库分表 MySQL 合并迁移数据到 TiDB</li>
+<li>在业务数据中台、业务数据实时汇聚等数据中枢场景中，作为数据同步中间件来使用</li>
+</ul>
+<h4 id="数据库迁移场景"><a href="#数据库迁移场景" class="headerlink" title="数据库迁移场景"></a>数据库迁移场景</h4><ul>
+<li>支持全量数据迁移</li>
+<li>增量数据同步</li>
+<li>部分数据全量，部分数据增量</li>
+</ul>
+<h4 id="高可用架构"><a href="#高可用架构" class="headerlink" title="高可用架构"></a>高可用架构</h4><p>DM 高可用架构图<br>DM 主要包括三个组件：DM-master，DM-worker 和 dmctl。<br><img src="https://download.pingcap.com/images/docs-cn/dm/dm-architecture-2.0.png" alt="DM 架构图">  </p>
+<h4 id="DM-的性能参数如下表"><a href="#DM-的性能参数如下表" class="headerlink" title="DM 的性能参数如下表"></a>DM 的性能参数如下表</h4><table>
+<thead>
+<tr>
+<th align="center">参数</th>
+<th align="center">限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">最大同步节点（Work Nodes ）</td>
+<td align="center">1000</td>
+</tr>
+<tr>
+<td align="center">最大同步任务数量</td>
+<td align="center">600</td>
+</tr>
+<tr>
+<td align="center">最大同步 QPS</td>
+<td align="center">30k QPS/worker</td>
+</tr>
+<tr>
+<td align="center">最大 Binlog 吞吐量</td>
+<td align="center">20 MB/s/worker</td>
+</tr>
+<tr>
+<td align="center">每个 Task 处理的表数量</td>
+<td align="center">无限制</td>
+</tr>
+</tbody></table>
+<h3 id="二、数据导出工具"><a href="#二、数据导出工具" class="headerlink" title="二、数据导出工具"></a>二、数据导出工具</h3><h4 id="1、TiDB-Lightning"><a href="#1、TiDB-Lightning" class="headerlink" title="1、TiDB Lightning"></a>1、TiDB Lightning</h4><p>是用于从静态文件导入 TB 级数据到 TiDB 集群的工具，常用于 TiDB 集群的初始化数据导入</p>
+<h4 id="2、Dumpling"><a href="#2、Dumpling" class="headerlink" title="2、Dumpling"></a>2、Dumpling</h4><p>可以把存储在 TiDB 或 MySQL 中的数据导出为 SQL 或 CSV 格式，用于逻辑全量备份</p>
+<h3 id="三、开源离线数据同步框架"><a href="#三、开源离线数据同步框架" class="headerlink" title="三、开源离线数据同步框架"></a>三、开源离线数据同步框架</h3><h4 id="Dadax"><a href="#Dadax" class="headerlink" title="Dadax"></a>Dadax</h4><p>DataX 实现了包括 MySQL、Oracle、OceanBase、SqlServer、Postgre、HDFS、Hive、ADS、HBase、TableStore(OTS)、MaxCompute(ODPS)、Hologres、DRDS, databend 等各种异构数据源之间高效的数据同步功能</p>
+<p>开源地址：<a href="https://github.com/alibaba/DataX">alibaba DataX</a></p>
+<hr>
+<p>参考链接：<a href="https://docs-archive.pingcap.com/zh/tidb/v7.2/dm-overview">TiDB Data Migration官方文档</a></p>
+]]></content>
+      <categories>
+        <category>技术</category>
+      </categories>
+      <tags>
+        <tag>工具</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>学习资源</title>
+    <url>/2023/09/05/%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%BA%90/</url>
+    <content><![CDATA[<h1 id="学习资源"><a href="#学习资源" class="headerlink" title="学习资源"></a>学习资源</h1><p><strong>持续更新中…. 分享技术知识点、书籍、文章</strong></p>
+<h2 id="技术知识点"><a href="#技术知识点" class="headerlink" title="技术知识点"></a>技术知识点</h2><table>
+<thead>
+<tr>
+<th align="center">#</th>
+<th align="center">项目</th>
+<th align="center">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1</td>
+<td align="center"><a href="https://doocs.gitee.io/advanced-java/#/">advanced-java</a></td>
+<td align="center">Java 工程师进阶知识</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center"><a href="https://github.com/doocs/source-code-hunter">source-code-hunter</a></td>
+<td align="center">互联网常用组件框架源码分析</td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td align="center"><a href="https://github.com/doocs/jvm">jvm</a></td>
+<td align="center">Java 虚拟机底层原理知识总结</td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td align="center"><a href="https://github.com/doocs/leetcode">leetcode</a></td>
+<td align="center">算法、数据结构</td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td align="center"><a href="https://www.liaoxuefeng.com/wiki/1252599548343744">廖雪峰Java教程</a></td>
+<td align="center">Java 基础知识汇总</td>
+</tr>
+</tbody></table>
+<h2 id="AI模型社区"><a href="#AI模型社区" class="headerlink" title="AI模型社区"></a>AI模型社区</h2><table>
+<thead>
+<tr>
+<th align="center">#</th>
+<th align="center">社区</th>
+<th align="center">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1</td>
+<td align="center"><a href="https://huggingface.co/">huggingface官网</a></td>
+<td align="center">LLM大模型社区，有开源模型和数据集</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center"><a href="https://replicate.com/">replicate官网</a></td>
+<td align="center">开源机器学习AI模型云端部署平台</td>
+</tr>
+</tbody></table>
+<h2 id="AI学习资源"><a href="#AI学习资源" class="headerlink" title="AI学习资源"></a>AI学习资源</h2><table>
+<thead>
+<tr>
+<th align="center">#</th>
+<th align="center">社区</th>
+<th align="center">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1</td>
+<td align="center"><a href="howie6879/mlhub123">资源学习导航</a></td>
+<td align="center">资源学习导航</td>
+</tr>
+</tbody></table>
+<h2 id="书籍"><a href="#书籍" class="headerlink" title="书籍"></a>书籍</h2><table>
+<thead>
+<tr>
+<th align="center">#</th>
+<th align="center">书籍</th>
+<th align="center">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1</td>
+<td align="center"><a href="https://icyfenix.cn/">《凤凰架构》周志明</a></td>
+<td align="center">讨论如何构建一套可靠的大型分布式系统</td>
+</tr>
+</tbody></table>
+<h2 id="技术文章"><a href="#技术文章" class="headerlink" title="技术文章"></a>技术文章</h2><table>
+<thead>
+<tr>
+<th align="center">#</th>
+<th align="center">网址</th>
+<th align="center">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1</td>
+<td align="center"><a href="https://tech.meituan.com/">美团技术团队</a></td>
+<td align="center">讨论如何构建一套可靠的大型分布式系统</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center"><a href="https://xiaomi-info.github.io/">小米信息部技术团队</a></td>
+<td align="center">小米旗下的一个技术博客类型的网站</td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td align="center"><a href="https://102.alibaba.com/">阿里技术</a></td>
+<td align="center">技术新闻、技术干货</td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td align="center"><a href="https://blogs.360.cn/">360 核心安全技术</a></td>
+<td align="center">主要分享安全相关的文章</td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td align="center"><a href="https://tech.ipalfish.com/blog/">伴鱼技术团队</a></td>
+<td align="center">主要分享服务治理、全链路追踪与压测、分布式架构设计等领域的知识</td>
+</tr>
+<tr>
+<td align="center">6</td>
+<td align="center"><a href="https://tech.qimao.com/">七猫技术团队</a></td>
+<td align="center">前后端、大数据、算法、运维、测试</td>
+</tr>
+</tbody></table>
+<style>
+table th:first-of-type {
+    width: 10%;
+}
+table th:nth-of-type(2) {
+    width: 45%;
+}
+table th:nth-of-type(3) {
+    width: 45%;
+}
+</style>]]></content>
+      <categories>
+        <category>资源</category>
+      </categories>
+      <tags>
+        <tag>资源整理</tag>
       </tags>
   </entry>
   <entry>
@@ -325,7 +582,7 @@ table th:nth-of-type(5) {
     <content><![CDATA[<h1 id="架构知识"><a href="#架构知识" class="headerlink" title="架构知识"></a>架构知识</h1><h2 id="云原生-DevOps-工具全景图"><a href="#云原生-DevOps-工具全景图" class="headerlink" title="云原生 DevOps 工具全景图"></a>云原生 DevOps 工具全景图</h2><center>
     <img style="border-radius: 0.3125em;
     box-shadow: 0 2px 4px 0 rgba(34,36,38,.12),0 2px 10px 0 rgba(34,36,38,.08);" 
-    src="https://fastly.jsdelivr.net/gh/BigBangz/spring-cloud-domo@master/src/main/resources/image/document/1698884709085DevOps%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%85%A8%E6%99%AF%E5%9B%BE.webp">
+    src="/img/blog/devops-lifecycle.webp">
     <br>
     <div style="color:orange; border-bottom: 1px solid #d9d9d9;
     display: inline-block;
@@ -521,349 +778,28 @@ table th:nth-of-type(6) {
       </tags>
   </entry>
   <entry>
-    <title>分布式数据库 数据迁移同步工具</title>
-    <url>/2023/10/20/%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93%20%E6%95%B0%E6%8D%AE%E8%BF%81%E7%A7%BB%E5%90%8C%E6%AD%A5%E5%B7%A5%E5%85%B7/</url>
-    <content><![CDATA[<h1 id="分布式数据库-数据迁移同步工具"><a href="#分布式数据库-数据迁移同步工具" class="headerlink" title="分布式数据库 数据迁移同步工具"></a>分布式数据库 数据迁移同步工具</h1><h2 id="TiDB数据迁移同步工具"><a href="#TiDB数据迁移同步工具" class="headerlink" title="TiDB数据迁移同步工具"></a>TiDB数据迁移同步工具</h2><h3 id="一、TiDB-Data-Migration-DM"><a href="#一、TiDB-Data-Migration-DM" class="headerlink" title="一、TiDB Data Migration (DM)"></a>一、TiDB Data Migration (DM)</h3><h4 id="DM-的使用场景："><a href="#DM-的使用场景：" class="headerlink" title="DM 的使用场景："></a>DM 的使用场景：</h4><ul>
-<li>兼容 从MySQL 的单一实例中全量和增量迁移数据到 TiDB</li>
-<li>将小数据量（小于 1 TB）分库分表 MySQL 合并迁移数据到 TiDB</li>
-<li>在业务数据中台、业务数据实时汇聚等数据中枢场景中，作为数据同步中间件来使用</li>
-</ul>
-<h4 id="数据库迁移场景"><a href="#数据库迁移场景" class="headerlink" title="数据库迁移场景"></a>数据库迁移场景</h4><ul>
-<li>支持全量数据迁移</li>
-<li>增量数据同步</li>
-<li>部分数据全量，部分数据增量</li>
-</ul>
-<h4 id="高可用架构"><a href="#高可用架构" class="headerlink" title="高可用架构"></a>高可用架构</h4><p>DM 高可用架构图<br>DM 主要包括三个组件：DM-master，DM-worker 和 dmctl。<br><img src="https://download.pingcap.com/images/docs-cn/dm/dm-architecture-2.0.png" alt="DM 架构图">  </p>
-<h4 id="DM-的性能参数如下表"><a href="#DM-的性能参数如下表" class="headerlink" title="DM 的性能参数如下表"></a>DM 的性能参数如下表</h4><table>
-<thead>
-<tr>
-<th align="center">参数</th>
-<th align="center">限制</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">最大同步节点（Work Nodes ）</td>
-<td align="center">1000</td>
-</tr>
-<tr>
-<td align="center">最大同步任务数量</td>
-<td align="center">600</td>
-</tr>
-<tr>
-<td align="center">最大同步 QPS</td>
-<td align="center">30k QPS/worker</td>
-</tr>
-<tr>
-<td align="center">最大 Binlog 吞吐量</td>
-<td align="center">20 MB/s/worker</td>
-</tr>
-<tr>
-<td align="center">每个 Task 处理的表数量</td>
-<td align="center">无限制</td>
-</tr>
-</tbody></table>
-<h3 id="二、数据导出工具"><a href="#二、数据导出工具" class="headerlink" title="二、数据导出工具"></a>二、数据导出工具</h3><h4 id="1、TiDB-Lightning"><a href="#1、TiDB-Lightning" class="headerlink" title="1、TiDB Lightning"></a>1、TiDB Lightning</h4><p>是用于从静态文件导入 TB 级数据到 TiDB 集群的工具，常用于 TiDB 集群的初始化数据导入</p>
-<h4 id="2、Dumpling"><a href="#2、Dumpling" class="headerlink" title="2、Dumpling"></a>2、Dumpling</h4><p>可以把存储在 TiDB 或 MySQL 中的数据导出为 SQL 或 CSV 格式，用于逻辑全量备份</p>
-<h3 id="三、开源离线数据同步框架"><a href="#三、开源离线数据同步框架" class="headerlink" title="三、开源离线数据同步框架"></a>三、开源离线数据同步框架</h3><h4 id="Dadax"><a href="#Dadax" class="headerlink" title="Dadax"></a>Dadax</h4><p>DataX 实现了包括 MySQL、Oracle、OceanBase、SqlServer、Postgre、HDFS、Hive、ADS、HBase、TableStore(OTS)、MaxCompute(ODPS)、Hologres、DRDS, databend 等各种异构数据源之间高效的数据同步功能</p>
-<p>开源地址：<a href="https://github.com/alibaba/DataX">alibaba DataX</a></p>
-<hr>
-<p>参考链接：<a href="https://docs-archive.pingcap.com/zh/tidb/v7.2/dm-overview">TiDB Data Migration官方文档</a></p>
+    <title>衡量算法效率</title>
+    <url>/2023/02/07/%E8%A1%A1%E9%87%8F%E7%AE%97%E6%B3%95%E7%9A%84%E6%96%B9%E5%BC%8F/</url>
+    <content><![CDATA[<h1 id="衡量算法效率的方式"><a href="#衡量算法效率的方式" class="headerlink" title="衡量算法效率的方式"></a>衡量算法效率的方式</h1><h2 id="时间复杂度"><a href="#时间复杂度" class="headerlink" title="时间复杂度"></a>时间复杂度</h2><p>时间复杂度是指算法执行所需要的时间，通常用大 O表示。它描述了算法执行时间随着输入大小增加而增长的趋势。<br>简单来说：时间复杂度描述了算法运行所需的时间和输入数据规模之间的关系  </p>
+<p>$O=log_{数据规模}（2*{运行所需时间}）$</p>
+<h3 id="常见的时间复杂度"><a href="#常见的时间复杂度" class="headerlink" title="常见的时间复杂度"></a>常见的时间复杂度</h3><p>● 常数阶（$O^1$）：无论输入大小如何，算法的执行时间都保持不变。<br>● 线性阶（$O^n$）：算法的执行时间与输入大小成正比。<br>● 对数阶（$Olog^n$）：算法的执行时间与输入大小的对数成正比。<br>● 平方阶（$On^2$）：算法的执行时间与输入大小的平方成正比。<br>● 指数阶（$O2^n$）：算法的执行时间随着输入大小呈指数级别增长。 通常情况下，我们希望算法的时间复杂度尽可能低，因为这意味着算法执行所需的时间更少。  </p>
+<h3 id="常见的空间复杂度"><a href="#常见的空间复杂度" class="headerlink" title="常见的空间复杂度"></a>常见的空间复杂度</h3><p>空间复杂度是指算法执行所需的内存空间大小，通常也用大 O（O）表示。它描述了算法执行时使用的额外内存随着输入大小增加而增长的趋势。<br>常见的空间复杂度有：<br>● 常数阶（$O^1$）：算法的内存使用量不随输入大小而变化。<br>● 线性阶（$O^n$）：算法的内存使用量与输入大小成正比。<br>● 对数阶（$Olog^n$）：算法的内存使用量与输入大小的对数成正比。<br>● 平方阶（$O2^n$）：算法的内存使用量与输入大小的平方成正比。通常情况下，我们希望算法的空间复杂度尽可能低，因为这意味着算法执行所需的内存更少。</p>
+<h3 id="计算时间复杂度的过程"><a href="#计算时间复杂度的过程" class="headerlink" title="计算时间复杂度的过程"></a>计算时间复杂度的过程</h3><p>计算时间复杂度的过程通常分为以下几个步骤：</p>
+<ol>
+<li>确定算法的基本操作<br>首先需要确定算法中每一条语句的执行次数，也就是算法的基本操作。比如，在一个 for 循环中，循环体内的操作就是算法的基本操作。</li>
+<li>分析最坏情况下的执行次数<br>然后需要分析算法在最坏情况下的执行次数，也就是算法的最坏时间复杂度。为了保证算法在不同情况下都能够高效地运行，通常使用最坏时间复杂度来衡量算法的效率。</li>
+<li>使用大 O 符号表示时间复杂度<br>最后，使用大 O 符号表示算法的时间复杂度。通常将算法的执行次数与输入数据规模 n 的关系表示为一个函数 f(n)，然后使用大 O 符号来描述这个函数的增长趋势。例如，如果算法的执行次数与输入数据规模 n 成正比，那么它的时间复杂度就可以表示为 O(n)。<br>总的来说，计算时间复杂度需要对算法进行仔细分析，并结合算法的基本操作和输入数据规模来确定</li>
+</ol>
+<h3 id="总结下：什么是好算法，什么是坏算法？"><a href="#总结下：什么是好算法，什么是坏算法？" class="headerlink" title="总结下：什么是好算法，什么是坏算法？"></a>总结下：什么是好算法，什么是坏算法？</h3><ol>
+<li><strong>时间复杂度</strong>代表<strong>执行时间</strong>，<strong>空间复杂度</strong>代表<strong>占用的内存空间</strong>  </li>
+<li>执行时间越短，占用的内存空间越小。一般都是<strong>好算法</strong>，反之则是<strong>坏算法</strong></li>
+</ol>
 ]]></content>
       <categories>
         <category>技术</category>
       </categories>
       <tags>
-        <tag>工具</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>分布式事务解决方案</title>
-    <url>/2023/10/12/%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88/</url>
-    <content><![CDATA[<h2 id="分布式事务解决方案"><a href="#分布式事务解决方案" class="headerlink" title="分布式事务解决方案"></a>分布式事务解决方案</h2><h3 id="一、分布式事务的产生"><a href="#一、分布式事务的产生" class="headerlink" title="一、分布式事务的产生"></a>一、分布式事务的产生</h3><p>随着时代的发展，企业级应用的规模、数据量和复杂度不断增加，传统的单体数据库无法应对这些变化，分布式数据库应运而生。于此同时也带来了一系列新问题：<strong>跨库事务</strong>、<strong>全局性数据一致性</strong>、<strong>负载均衡</strong>、<strong>复杂SQL</strong>。  </p>
-<p><strong>发展路径：</strong><br><strong>传统单体数据库</strong> $\Longrightarrow$ <strong>基于中间件的分库分表</strong>  $\Longrightarrow$ <strong>分布式数据库</strong><br><strong>分布式数据库：</strong> 通常是地理上分散而逻辑上集中的数据库系统</p>
-<h3 id="二、分布式事务的难点"><a href="#二、分布式事务的难点" class="headerlink" title="二、分布式事务的难点"></a>二、分布式事务的难点</h3><h4 id="ACID问题：原子性、一致性、隔离性、持久性"><a href="#ACID问题：原子性、一致性、隔离性、持久性" class="headerlink" title="ACID问题：原子性、一致性、隔离性、持久性"></a>ACID问题：原子性、一致性、隔离性、持久性</h4><table>
-<thead>
-<tr>
-<th align="center">问题</th>
-<th align="center">场景</th>
-<th align="center">解决方案</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">原子性</td>
-<td align="center">一个事务如何保证在多台机器，多个数据分片的修改提交，都提交全部成功，或者提交全部失败？</td>
-<td align="center">两阶段提交（2PC）、三阶段提交（3PC）</td>
-</tr>
-<tr>
-<td align="center">一致性</td>
-<td align="center">数据分片后，如何保证数据的一致和完整？</td>
-<td align="center">paxos协议、raft协议</td>
-</tr>
-<tr>
-<td align="center">隔离性</td>
-<td align="center">多个机器多个事务之间的脏读、不可重复读、幻读问题</td>
-<td align="center">MVCC版本控制</td>
-</tr>
-<tr>
-<td align="center">持久性</td>
-<td align="center">一个事务提交后需要将数据同步到其他节点，如何保证主节点宕机的情况下，其他节点仍能将事务恢复过来？</td>
-<td align="center">多副本复制技术、分布式事务日志</td>
-</tr>
-</tbody></table>
-<h3 id="三、分布式事务【原子性】解决方案"><a href="#三、分布式事务【原子性】解决方案" class="headerlink" title="三、分布式事务【原子性】解决方案"></a>三、分布式事务【原子性】解决方案</h3><h4 id="1-两阶段提交（2PC）"><a href="#1-两阶段提交（2PC）" class="headerlink" title="1.两阶段提交（2PC）"></a>1.两阶段提交（2PC）</h4><p>两阶段提交是一种经典的分布式事务解决方案。在第一阶段，协调者询问所有参与者是否准备提交事务；只有在所有参与者都回复“准备好”时，协调者才在第二阶段通知所有参与者提交事务。然而，2PC在面对系统故障和网络故障时可能出现脑裂(split-brain)问题，从而引发数据不一致。</p>
-<h4 id="2-三阶段提交（3PC）"><a href="#2-三阶段提交（3PC）" class="headerlink" title="2.三阶段提交（3PC）"></a>2.三阶段提交（3PC）</h4><p>为解决2PC的脑裂问题，出现了三阶段提交。在第三阶段，协调者询问所有参与者是否完成事务提交；只有当所有参与者都回复“完成”时，协调者才通知所有参与者提交事务。否则，根据参与者的回复进行相应处理。然而，3PC在面对网络延迟和消息丢失的情况下可能引发问题。</p>
-<h4 id="3-补偿事务（Compensating-Transactions）"><a href="#3-补偿事务（Compensating-Transactions）" class="headerlink" title="3.补偿事务（Compensating Transactions）"></a>3.补偿事务（Compensating Transactions）</h4><p>补偿事务是另一种分布式事务解决方案。当某个参与者的事务处理失败时，协调者会通知其他参与者执行补偿事务来弥补损失。补偿事务通常是一组逆操作，用于撤销或回滚之前执行的事务操作。这种方案能够解决脑裂问题和网络故障问题，但需要手动编写补偿逻辑，增加了开发成本和维护成本。</p>
-<h4 id="4-分布式事务管理器（Distributed-Transaction-Manager）"><a href="#4-分布式事务管理器（Distributed-Transaction-Manager）" class="headerlink" title="4.分布式事务管理器（Distributed Transaction Manager）"></a>4.分布式事务管理器（Distributed Transaction Manager）</h4><p>分布式事务管理器是一种自动化的解决方案，用于管理分布式事务的全生命周期。它能够协调不同数据库或数据存储之间的操作，处理分布式事务的提交、回滚等操作。常见的分布式事务管理器包括Java Transaction API (JTA)、Java Transaction Service (JTS) 和 Atomikos 等。</p>
-<h3 id="四、分布式事务【隔离性】解决方案"><a href="#四、分布式事务【隔离性】解决方案" class="headerlink" title="四、分布式事务【隔离性】解决方案"></a>四、分布式事务【隔离性】解决方案</h3><h4 id="1-MVCC版本控制"><a href="#1-MVCC版本控制" class="headerlink" title="1.MVCC版本控制"></a>1.MVCC版本控制</h4><p>MVCC（Multi-Version Concurrency Control）是一种基于乐观锁的并发控制方法。它为每个事务分配一个版本号，当事务开始时，将当前事务的版本号作为行版本号，并将其与行中的当前版本进行比较。如果版本号相同，则可以更新行；否则，需要回滚事务。MVCC能够解决脏读、不可重复读和幻读等问题，但MVCC需要数据库支持事务隔离级别，并且需要数据库支持行级锁。</p>
-<h4 id="2-分布式锁"><a href="#2-分布式锁" class="headerlink" title="2.分布式锁"></a>2.分布式锁</h4><p>分布式锁是一种基于锁机制的并发控制方法。它为每个事务分配一个锁，当事务开始时，将锁作为行版本号，并将其与行中的当前版本进行比较。如果版本号相同，则可以更新行；否则，需要回滚事务。分布式锁能够解决脏读、不可重复读和幻读等问题，但分布式锁需要数据库支持事务隔离级别，并且需要数据库支持行级锁。</p>
-<h3 id="五、分布式事务模型"><a href="#五、分布式事务模型" class="headerlink" title="五、分布式事务模型"></a>五、分布式事务模型</h3><h4 id="1-全局事务管理器GTM"><a href="#1-全局事务管理器GTM" class="headerlink" title="1.全局事务管理器GTM"></a>1.全局事务管理器GTM</h4><p>全局事务管理器GTM(Global Transaction Manager)是分布式事务管理器的一种实现，它能够管理分布式事务的全生命周期，包括事务的提交、回滚等操作。GTM能够解决分布式事务的隔离性，但需要数据库支持事务隔离级别。</p>
-<h4 id="2-谷歌Percolator"><a href="#2-谷歌Percolator" class="headerlink" title="2.谷歌Percolator"></a>2.谷歌Percolator</h4><p>Percolator 通过一个全局的授时服务器 TSO 给予事务一个全局的时间戳来解决分布式环境下事务的全局时序问题；通过经典的两阶段提交来解决分布式事务原子提交的问题。Percolator 不仅仅是一个改进版的两阶段提交，它涵盖的内容更多，可以认为是一个完整的分布式事务解决方案，它还包括了依据全局时间戳实现 Snapshot Isolation 隔离级别的并发控制协议，并给出了在故障发生如何进行自动 failover 的细节</p>
-<h3 id="六、性能优化与监控"><a href="#六、性能优化与监控" class="headerlink" title="六、性能优化与监控"></a>六、性能优化与监控</h3><h4 id="性能优化"><a href="#性能优化" class="headerlink" title="性能优化"></a>性能优化</h4><p>分布式事务的性能优化也是至关重要的。以下是一些性能优化的技巧：</p>
-<p>（1）选择合适的隔离级别：不同的隔离级别可能导致锁竞争和数据库连接的增加。因此，应根据具体业务需求选择合适的隔离级别，例如READ COMMITTED或REPEATABLE READ。</p>
-<p>（2）优化数据访问逻辑：避免在事务中执行不必要的查询和更新操作。对于大型数据集，应分批处理而不是一次性处理。</p>
-<p>（3）使用索引和缓存：为数据库表的关键字段创建索引，以提高查询效率。同时，利用缓存技术减少对数据库的频繁访问。</p>
-<p>（4）调整事务超时时间：根据具体业务需求和系统负载情况，合理设置事务超时时间，以避免长时间占用数据库连接。</p>
-<h4 id="监控与调优"><a href="#监控与调优" class="headerlink" title="监控与调优"></a>监控与调优</h4><p>为了确保分布式事务的稳定性和性能，应实施有效的监控和调优措施。以下是一些监控和调优的建议：</p>
-<p>（1）监控数据库连接池：密切关注数据库连接池的状态和性能，确保连接池中的连接得到充分利用，避免空闲连接过多占用资源。</p>
-<p>（2）监控事务处理速度：通过收集和分析事务处理的速度数据，找出性能瓶颈并进行针对性优化。</p>
-<p>（3）利用日志和诊断信息：记录日志并收集诊断信息，以便在出现问题时迅速定位和解决问题。</p>
-<p>（4）定期进行系统性能评估：定期进行系统性能评估，以便及时发现和解决潜在的性能问题。</p>
-<style>
-table th:first-of-type {
-    width: 10%;
-}
-table th:nth-of-type(2) {
-    width: 30%;
-}
-table th:nth-of-type(3) {
-    width: 30%;
-}
-table th:nth-of-type(4) {
-    width: 30%;
-}
-</style>
-]]></content>
-      <categories>
-        <category>技术</category>
-      </categories>
-      <tags>
-        <tag>分布式</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>学习资源</title>
-    <url>/2023/09/05/%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%BA%90/</url>
-    <content><![CDATA[<h1 id="学习资源"><a href="#学习资源" class="headerlink" title="学习资源"></a>学习资源</h1><p><strong>持续更新中…. 分享技术知识点、书籍、文章</strong></p>
-<h2 id="技术知识点"><a href="#技术知识点" class="headerlink" title="技术知识点"></a>技术知识点</h2><table>
-<thead>
-<tr>
-<th align="center">#</th>
-<th align="center">项目</th>
-<th align="center">描述</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">1</td>
-<td align="center"><a href="https://doocs.gitee.io/advanced-java/#/">advanced-java</a></td>
-<td align="center">Java 工程师进阶知识</td>
-</tr>
-<tr>
-<td align="center">2</td>
-<td align="center"><a href="https://github.com/doocs/source-code-hunter">source-code-hunter</a></td>
-<td align="center">互联网常用组件框架源码分析</td>
-</tr>
-<tr>
-<td align="center">3</td>
-<td align="center"><a href="https://github.com/doocs/jvm">jvm</a></td>
-<td align="center">Java 虚拟机底层原理知识总结</td>
-</tr>
-<tr>
-<td align="center">4</td>
-<td align="center"><a href="https://github.com/doocs/leetcode">leetcode</a></td>
-<td align="center">算法、数据结构</td>
-</tr>
-<tr>
-<td align="center">5</td>
-<td align="center"><a href="https://www.liaoxuefeng.com/wiki/1252599548343744">廖雪峰Java教程</a></td>
-<td align="center">Java 基础知识汇总</td>
-</tr>
-</tbody></table>
-<h2 id="AI模型社区"><a href="#AI模型社区" class="headerlink" title="AI模型社区"></a>AI模型社区</h2><table>
-<thead>
-<tr>
-<th align="center">#</th>
-<th align="center">社区</th>
-<th align="center">描述</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">1</td>
-<td align="center"><a href="https://huggingface.co/">huggingface官网</a></td>
-<td align="center">LLM大模型社区，有开源模型和数据集</td>
-</tr>
-<tr>
-<td align="center">2</td>
-<td align="center"><a href="https://replicate.com/">replicate官网</a></td>
-<td align="center">开源机器学习AI模型云端部署平台</td>
-</tr>
-</tbody></table>
-<h2 id="AI学习资源"><a href="#AI学习资源" class="headerlink" title="AI学习资源"></a>AI学习资源</h2><table>
-<thead>
-<tr>
-<th align="center">#</th>
-<th align="center">社区</th>
-<th align="center">描述</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">1</td>
-<td align="center"><a href="howie6879/mlhub123">资源学习导航</a></td>
-<td align="center">资源学习导航</td>
-</tr>
-</tbody></table>
-<h2 id="书籍"><a href="#书籍" class="headerlink" title="书籍"></a>书籍</h2><table>
-<thead>
-<tr>
-<th align="center">#</th>
-<th align="center">书籍</th>
-<th align="center">描述</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">1</td>
-<td align="center"><a href="https://icyfenix.cn/">《凤凰架构》周志明</a></td>
-<td align="center">讨论如何构建一套可靠的大型分布式系统</td>
-</tr>
-</tbody></table>
-<h2 id="技术文章"><a href="#技术文章" class="headerlink" title="技术文章"></a>技术文章</h2><table>
-<thead>
-<tr>
-<th align="center">#</th>
-<th align="center">网址</th>
-<th align="center">描述</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">1</td>
-<td align="center"><a href="https://tech.meituan.com/">美团技术团队</a></td>
-<td align="center">讨论如何构建一套可靠的大型分布式系统</td>
-</tr>
-<tr>
-<td align="center">2</td>
-<td align="center"><a href="https://xiaomi-info.github.io/">小米信息部技术团队</a></td>
-<td align="center">小米旗下的一个技术博客类型的网站</td>
-</tr>
-<tr>
-<td align="center">3</td>
-<td align="center"><a href="https://102.alibaba.com/">阿里技术</a></td>
-<td align="center">技术新闻、技术干货</td>
-</tr>
-<tr>
-<td align="center">4</td>
-<td align="center"><a href="https://blogs.360.cn/">360 核心安全技术</a></td>
-<td align="center">主要分享安全相关的文章</td>
-</tr>
-<tr>
-<td align="center">5</td>
-<td align="center"><a href="https://tech.ipalfish.com/blog/">伴鱼技术团队</a></td>
-<td align="center">主要分享服务治理、全链路追踪与压测、分布式架构设计等领域的知识</td>
-</tr>
-<tr>
-<td align="center">6</td>
-<td align="center"><a href="https://tech.qimao.com/">七猫技术团队</a></td>
-<td align="center">前后端、大数据、算法、运维、测试</td>
-</tr>
-</tbody></table>
-<style>
-table th:first-of-type {
-    width: 10%;
-}
-table th:nth-of-type(2) {
-    width: 45%;
-}
-table th:nth-of-type(3) {
-    width: 45%;
-}
-</style>]]></content>
-      <categories>
-        <category>资源</category>
-      </categories>
-      <tags>
-        <tag>资源整理</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>计算机性能指标</title>
-    <url>/2023/08/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87/</url>
-    <content><![CDATA[<h1 id="计算机性能指标"><a href="#计算机性能指标" class="headerlink" title="计算机性能指标"></a>计算机性能指标</h1><h2 id="一、计算机事务处理性能指标"><a href="#一、计算机事务处理性能指标" class="headerlink" title="一、计算机事务处理性能指标"></a>一、计算机事务处理性能指标</h2><h3 id="1-每秒事务数（TPS）"><a href="#1-每秒事务数（TPS）" class="headerlink" title="1. 每秒事务数（TPS）"></a>1. 每秒事务数（TPS）</h3><h4 id="1-1-定义"><a href="#1-1-定义" class="headerlink" title="1.1 定义"></a>1.1 定义</h4><p>每秒事务数（TPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的事务数量。</p>
-<h4 id="1-2-计算公式"><a href="#1-2-计算公式" class="headerlink" title="1.2 计算公式"></a>1.2 计算公式</h4><p>TPS = 事务数 / 事务响应时间</p>
-<h4 id="1-3-计算示例"><a href="#1-3-计算示例" class="headerlink" title="1.3 计算示例"></a>1.3 计算示例</h4><p>假设系统每秒处理1000个事务，每个事务处理耗时100ms，则TPS = 1000 / 100 = 10。</p>
-<h3 id="2-每秒查询率（QPS）"><a href="#2-每秒查询率（QPS）" class="headerlink" title="2. 每秒查询率（QPS）"></a>2. 每秒查询率（QPS）</h3><h4 id="2-1-定义"><a href="#2-1-定义" class="headerlink" title="2.1 定义"></a>2.1 定义</h4><p>每秒查询率（QPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的查询数量。</p>
-<h4 id="2-2-计算公式"><a href="#2-2-计算公式" class="headerlink" title="2.2 计算公式"></a>2.2 计算公式</h4><p>QPS = 查询数 / 查询响应时间</p>
-<h4 id="2-3-计算示例"><a href="#2-3-计算示例" class="headerlink" title="2.3 计算示例"></a>2.3 计算示例</h4><p>假设系统每秒处理1000个查询，每个查询处理耗时100ms，则QPS = 1000 / 100 = 10。</p>
-<h3 id="3-每秒请求数（RPS）"><a href="#3-每秒请求数（RPS）" class="headerlink" title="3. 每秒请求数（RPS）"></a>3. 每秒请求数（RPS）</h3><h4 id="3-1-定义"><a href="#3-1-定义" class="headerlink" title="3.1 定义"></a>3.1 定义</h4><p>每秒请求数（RPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的请求数量。</p>
-<h4 id="3-2-计算公式"><a href="#3-2-计算公式" class="headerlink" title="3.2 计算公式"></a>3.2 计算公式</h4><p>RPS = 请求数 / 请求响应时间</p>
-<h4 id="3-3-计算示例"><a href="#3-3-计算示例" class="headerlink" title="3.3 计算示例"></a>3.3 计算示例</h4><p>假设系统每秒处理1000个请求，每个请求处理耗时100ms，则RPS = 1000 / 100 = 10。</p>
-<h3 id="4-每秒并发数（CPS）"><a href="#4-每秒并发数（CPS）" class="headerlink" title="4. 每秒并发数（CPS）"></a>4. 每秒并发数（CPS）</h3><h4 id="4-1-定义"><a href="#4-1-定义" class="headerlink" title="4.1 定义"></a>4.1 定义</h4><p>每秒并发数（CPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的并发数量。</p>
-<h4 id="4-2-计算公式"><a href="#4-2-计算公式" class="headerlink" title="4.2 计算公式"></a>4.2 计算公式</h4><p>CPS = 并发数 / 并发响应时间</p>
-<h4 id="4-3-计算示例"><a href="#4-3-计算示例" class="headerlink" title="4.3 计算示例"></a>4.3 计算示例</h4><p>假设系统每秒处理1000个并发，每个并发处理耗时100ms，则CPS = 1000 / 100 = 10。</p>
-<h3 id="5-TPMC指标"><a href="#5-TPMC指标" class="headerlink" title="5. TPMC指标"></a>5. TPMC指标</h3><h4 id="5-1-定义"><a href="#5-1-定义" class="headerlink" title="5.1 定义"></a>5.1 定义</h4><p>TPMC指标是衡量系统处理能力的一个指标，指系统在单位时间内处理的事务数。</p>
-<h4 id="5-2-计算公式"><a href="#5-2-计算公式" class="headerlink" title="5.2 计算公式"></a>5.2 计算公式</h4><p>TPMC = TPS * 事务响应时间</p>
-<h4 id="5-3-计算示例"><a href="#5-3-计算示例" class="headerlink" title="5.3 计算示例"></a>5.3 计算示例</h4><p>假设系统每秒处理1000个事务，每个事务处理耗时100ms，则TPMC = 10 * 100 = 1000。</p>
-<h3 id="6-TPCC指标"><a href="#6-TPCC指标" class="headerlink" title="6. TPCC指标"></a>6. TPCC指标</h3><h4 id="6-1-定义"><a href="#6-1-定义" class="headerlink" title="6.1 定义"></a>6.1 定义</h4><p>TPCC指标是衡量系统处理能力的一个指标，指系统在单位时间内处理的事务数。</p>
-<h4 id="6-2-计算公式"><a href="#6-2-计算公式" class="headerlink" title="6.2 计算公式"></a>6.2 计算公式</h4><p>TPCC = TPS * 事务响应时间</p>
-<h4 id="6-3-计算示例"><a href="#6-3-计算示例" class="headerlink" title="6.3 计算示例"></a>6.3 计算示例</h4><p>假设系统每秒处理1000个事务，每个事务处理耗时100ms，则TPCC = 10 * 100 = 1000。</p>
-<style>
-table th:first-of-type {
-    width: 20%;
-}
-table th:nth-of-type(2) {
-    width: 14%;
-}
-table th:nth-of-type(3) {
-    width: 23%;
-}
-table th:nth-of-type(4) {
-    width: 23%;
-}
-table th:nth-of-type(5) {
-    width: 20%;
-}
-</style>
-
-]]></content>
-      <categories>
-        <category>名词</category>
-      </categories>
-      <tags>
-        <tag>名词</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>记录虚拟线程使用的一些问题</title>
-    <url>/2024/01/18/%E8%AE%B0%E5%BD%95%E8%99%9A%E6%8B%9F%E7%BA%BF%E7%A8%8B%E4%BD%BF%E7%94%A8%E7%9A%84%E4%B8%80%E4%BA%9B%E9%97%AE%E9%A2%98/</url>
-    <content><![CDATA[<h1 id="VirtualThread（虚拟线程）"><a href="#VirtualThread（虚拟线程）" class="headerlink" title="VirtualThread（虚拟线程）"></a>VirtualThread（虚拟线程）</h1><p><strong>记录下JDK 21 GA版本出来后，使用的一些问题</strong></p>
-<h2 id="问题一：主线程执行完毕，虚拟线程任务没执行完"><a href="#问题一：主线程执行完毕，虚拟线程任务没执行完" class="headerlink" title="问题一：主线程执行完毕，虚拟线程任务没执行完"></a>问题一：主线程执行完毕，虚拟线程任务没执行完</h2><h3 id="现象："><a href="#现象：" class="headerlink" title="现象："></a>现象：</h3><figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">VirtualThreadTest</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">       <span class="comment">// 创建调度器:</span></span><br><span class="line">        <span class="type">ExecutorService</span> <span class="variable">executor</span> <span class="operator">=</span> Executors.newVirtualThreadPerTaskExecutor();</span><br><span class="line">        <span class="comment">// 创建大量虚拟线程并调度:</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">30_0000</span>; i &lt; <span class="number">40_0000</span>; i++) &#123;</span><br><span class="line">            executor.submit(() -&gt; &#123;</span><br><span class="line">                <span class="comment">// 执行逻辑</span></span><br><span class="line">                system.out.println(<span class="string">&quot;执行逻辑&quot;</span> + i);</span><br><span class="line">            &#125;);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;    </span><br><span class="line"></span><br><span class="line"><span class="comment">// 执行逻辑31237</span></span><br><span class="line"><span class="comment">// 执行逻辑31216</span></span><br><span class="line"><span class="comment">// 执行逻辑31227</span></span><br><span class="line"><span class="comment">// 执行逻辑31241</span></span><br><span class="line"><span class="comment">// 执行逻辑31252</span></span><br><span class="line"><span class="comment">// 执行逻辑31263</span></span><br><span class="line"><span class="comment">// 执行逻辑31274</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 没执行到39999</span></span><br></pre></td></tr></table></figure>
-<p><strong>没执行到39999</strong></p>
-<h3 id="原因："><a href="#原因：" class="headerlink" title="原因："></a>原因：</h3><p><strong>主线程执行完成，虚拟线程被动执行了 executor.shutdownNow()</strong></p>
-<h3 id="解决方案："><a href="#解决方案：" class="headerlink" title="解决方案："></a>解决方案：</h3><p><strong>如不使用隐式关闭，则需要使用 executor.close()方法 主动关闭</strong></p>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">VirtualThreadTest</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="keyword">try</span> (<span class="type">var</span> <span class="variable">executor</span> <span class="operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) &#123;</span><br><span class="line">            IntStream.range(<span class="number">30_0000</span>, <span class="number">40_0000</span>).forEach(i -&gt; &#123;</span><br><span class="line">                executor.submit(() -&gt; &#123;</span><br><span class="line">                    <span class="comment">// 执行逻辑</span></span><br><span class="line">                &#125;);</span><br><span class="line">            &#125;);</span><br><span class="line">            <span class="comment">// 隐式调用 executor.close()方法</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;    </span><br></pre></td></tr></table></figure>
-
-
-<h2 id="问题二：虚拟线程不能调用ThreadLocal"><a href="#问题二：虚拟线程不能调用ThreadLocal" class="headerlink" title="问题二：虚拟线程不能调用ThreadLocal"></a>问题二：虚拟线程不能调用ThreadLocal</h2><h3 id="错误："><a href="#错误：" class="headerlink" title="错误："></a>错误：</h3><p><strong>java.lang.IllegalStateException: Cannot invoke “java.lang.Thread.getThreadLocalMap()” on a thread that has not started</strong></p>
-<h3 id="原因：-1"><a href="#原因：-1" class="headerlink" title="原因："></a>原因：</h3><p><strong>虚拟线程不能调用ThreadLocal</strong></p>
-<h3 id="解决方案：-1"><a href="#解决方案：-1" class="headerlink" title="解决方案："></a>解决方案：</h3><p><strong>使用InheritableThreadLocal</strong></p>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">VirtualThreadTest</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        InheritableThreadLocal&lt;String&gt; inheritableThreadLocal = <span class="keyword">new</span> <span class="title class_">InheritableThreadLocal</span>&lt;&gt;();</span><br><span class="line">        inheritableThreadLocal.set(<span class="string">&quot;main&quot;</span>);</span><br><span class="line">        Thread.ofVirtual().start(() -&gt; &#123;</span><br><span class="line">            System.out.println(inheritableThreadLocal.get());</span><br><span class="line">        &#125;);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h2 id="问题三：虚拟线程不能使用线程池"><a href="#问题三：虚拟线程不能使用线程池" class="headerlink" title="问题三：虚拟线程不能使用线程池"></a>问题三：虚拟线程不能使用线程池</h2><h3 id="错误：-1"><a href="#错误：-1" class="headerlink" title="错误："></a>错误：</h3><p><strong>java.lang.IllegalStateException: ThreadLocal values are not propagated when using Executors or Thread Pools</strong></p>
-<h3 id="原因：-2"><a href="#原因：-2" class="headerlink" title="原因："></a>原因：</h3><p><strong>虚拟线程不能使用线程池</strong></p>
-<h3 id="解决方案：-2"><a href="#解决方案：-2" class="headerlink" title="解决方案："></a>解决方案：</h3><p><strong>使用Thread.ofVirtual().onExecutor()</strong></p>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">VirtualThreadTest</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        InheritableThreadLocal&lt;String&gt; inheritableThreadLocal = <span class="keyword">new</span> <span class="title class_">InheritableThreadLocal</span>&lt;&gt;();</span><br><span class="line">        inheritableThreadLocal.set(<span class="string">&quot;main&quot;</span>);</span><br><span class="line">        Thread.ofVirtual().onExecutor(Executors.newFixedThreadPool(<span class="number">10</span>)).start(() -&gt; &#123;</span><br><span class="line">    </span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
-]]></content>
-      <categories>
-        <category>技术</category>
-      </categories>
-      <tags>
-        <tag>Java</tag>
+        <tag>算法</tag>
       </tags>
   </entry>
   <entry>
@@ -903,7 +839,7 @@ table th:nth-of-type(5) {
 <td align="center">帮助企业实现整个业务运作的全面自动化</td>
 </tr>
 </tbody></table>
-<h3 id="应用软件关系"><a href="#应用软件关系" class="headerlink" title="应用软件关系"></a>应用软件关系</h3><p><img src="https://github.com/BigBangz/spring-cloud-domo/blob/master/src/main/resources/image/document/application.jpg?raw=true" alt="应用软件关系"></p>
+<h3 id="应用软件关系"><a href="#应用软件关系" class="headerlink" title="应用软件关系"></a>应用软件关系</h3><p><img src="/img/blog/application.jpg" alt="应用软件关系"></p>
 <h2 id="云计算服务模式"><a href="#云计算服务模式" class="headerlink" title="云计算服务模式"></a>云计算服务模式</h2><table>
 <thead>
 <tr>
@@ -968,23 +904,50 @@ table th:nth-of-type(4) {
       </tags>
   </entry>
   <entry>
-    <title>记录虚拟线程源码分析</title>
-    <url>/2024/02/07/%E8%AE%B0%E5%BD%95%E8%99%9A%E6%8B%9F%E7%BA%BF%E7%A8%8B%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90/</url>
-    <content><![CDATA[<h1 id="虚拟线程源码分析"><a href="#虚拟线程源码分析" class="headerlink" title="虚拟线程源码分析"></a>虚拟线程源码分析</h1><p><strong>使用版本：JDK 21 GA</strong></p>
-<h2 id="虚拟线程的构成："><a href="#虚拟线程的构成：" class="headerlink" title="虚拟线程的构成："></a>虚拟线程的构成：</h2><figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">VirtualThread = Continuation + (Executor)scheduler</span><br></pre></td></tr></table></figure>
-<h3 id="VirtualThread源码"><a href="#VirtualThread源码" class="headerlink" title="VirtualThread源码"></a>VirtualThread源码</h3><figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="comment">// scheduler and continuation 核心属性 VirtualThread = scheduler（执行器） + Continuation</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">final</span> Executor scheduler;</span><br><span class="line"><span class="keyword">private</span> <span class="keyword">final</span> Continuation cont;</span><br><span class="line"><span class="keyword">private</span> <span class="keyword">final</span> Runnable runContinuation;</span><br></pre></td></tr></table></figure>
+    <title>计算机性能指标</title>
+    <url>/2023/08/27/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87/</url>
+    <content><![CDATA[<h1 id="计算机性能指标"><a href="#计算机性能指标" class="headerlink" title="计算机性能指标"></a>计算机性能指标</h1><h2 id="一、计算机事务处理性能指标"><a href="#一、计算机事务处理性能指标" class="headerlink" title="一、计算机事务处理性能指标"></a>一、计算机事务处理性能指标</h2><h3 id="1-每秒事务数（TPS）"><a href="#1-每秒事务数（TPS）" class="headerlink" title="1. 每秒事务数（TPS）"></a>1. 每秒事务数（TPS）</h3><h4 id="1-1-定义"><a href="#1-1-定义" class="headerlink" title="1.1 定义"></a>1.1 定义</h4><p>每秒事务数（TPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的事务数量。</p>
+<h4 id="1-2-计算公式"><a href="#1-2-计算公式" class="headerlink" title="1.2 计算公式"></a>1.2 计算公式</h4><p>TPS = 事务数 / 事务响应时间</p>
+<h4 id="1-3-计算示例"><a href="#1-3-计算示例" class="headerlink" title="1.3 计算示例"></a>1.3 计算示例</h4><p>假设系统每秒处理1000个事务，每个事务处理耗时100ms，则TPS = 1000 / 100 = 10。</p>
+<h3 id="2-每秒查询率（QPS）"><a href="#2-每秒查询率（QPS）" class="headerlink" title="2. 每秒查询率（QPS）"></a>2. 每秒查询率（QPS）</h3><h4 id="2-1-定义"><a href="#2-1-定义" class="headerlink" title="2.1 定义"></a>2.1 定义</h4><p>每秒查询率（QPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的查询数量。</p>
+<h4 id="2-2-计算公式"><a href="#2-2-计算公式" class="headerlink" title="2.2 计算公式"></a>2.2 计算公式</h4><p>QPS = 查询数 / 查询响应时间</p>
+<h4 id="2-3-计算示例"><a href="#2-3-计算示例" class="headerlink" title="2.3 计算示例"></a>2.3 计算示例</h4><p>假设系统每秒处理1000个查询，每个查询处理耗时100ms，则QPS = 1000 / 100 = 10。</p>
+<h3 id="3-每秒请求数（RPS）"><a href="#3-每秒请求数（RPS）" class="headerlink" title="3. 每秒请求数（RPS）"></a>3. 每秒请求数（RPS）</h3><h4 id="3-1-定义"><a href="#3-1-定义" class="headerlink" title="3.1 定义"></a>3.1 定义</h4><p>每秒请求数（RPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的请求数量。</p>
+<h4 id="3-2-计算公式"><a href="#3-2-计算公式" class="headerlink" title="3.2 计算公式"></a>3.2 计算公式</h4><p>RPS = 请求数 / 请求响应时间</p>
+<h4 id="3-3-计算示例"><a href="#3-3-计算示例" class="headerlink" title="3.3 计算示例"></a>3.3 计算示例</h4><p>假设系统每秒处理1000个请求，每个请求处理耗时100ms，则RPS = 1000 / 100 = 10。</p>
+<h3 id="4-每秒并发数（CPS）"><a href="#4-每秒并发数（CPS）" class="headerlink" title="4. 每秒并发数（CPS）"></a>4. 每秒并发数（CPS）</h3><h4 id="4-1-定义"><a href="#4-1-定义" class="headerlink" title="4.1 定义"></a>4.1 定义</h4><p>每秒并发数（CPS）是衡量系统处理能力的一个指标，指系统在单位时间内处理的并发数量。</p>
+<h4 id="4-2-计算公式"><a href="#4-2-计算公式" class="headerlink" title="4.2 计算公式"></a>4.2 计算公式</h4><p>CPS = 并发数 / 并发响应时间</p>
+<h4 id="4-3-计算示例"><a href="#4-3-计算示例" class="headerlink" title="4.3 计算示例"></a>4.3 计算示例</h4><p>假设系统每秒处理1000个并发，每个并发处理耗时100ms，则CPS = 1000 / 100 = 10。</p>
+<h3 id="5-TPMC指标"><a href="#5-TPMC指标" class="headerlink" title="5. TPMC指标"></a>5. TPMC指标</h3><h4 id="5-1-定义"><a href="#5-1-定义" class="headerlink" title="5.1 定义"></a>5.1 定义</h4><p>TPMC指标是衡量系统处理能力的一个指标，指系统在单位时间内处理的事务数。</p>
+<h4 id="5-2-计算公式"><a href="#5-2-计算公式" class="headerlink" title="5.2 计算公式"></a>5.2 计算公式</h4><p>TPMC = TPS * 事务响应时间</p>
+<h4 id="5-3-计算示例"><a href="#5-3-计算示例" class="headerlink" title="5.3 计算示例"></a>5.3 计算示例</h4><p>假设系统每秒处理1000个事务，每个事务处理耗时100ms，则TPMC = 10 * 100 = 1000。</p>
+<h3 id="6-TPCC指标"><a href="#6-TPCC指标" class="headerlink" title="6. TPCC指标"></a>6. TPCC指标</h3><h4 id="6-1-定义"><a href="#6-1-定义" class="headerlink" title="6.1 定义"></a>6.1 定义</h4><p>TPCC指标是衡量系统处理能力的一个指标，指系统在单位时间内处理的事务数。</p>
+<h4 id="6-2-计算公式"><a href="#6-2-计算公式" class="headerlink" title="6.2 计算公式"></a>6.2 计算公式</h4><p>TPCC = TPS * 事务响应时间</p>
+<h4 id="6-3-计算示例"><a href="#6-3-计算示例" class="headerlink" title="6.3 计算示例"></a>6.3 计算示例</h4><p>假设系统每秒处理1000个事务，每个事务处理耗时100ms，则TPCC = 10 * 100 = 1000。</p>
+<style>
+table th:first-of-type {
+    width: 20%;
+}
+table th:nth-of-type(2) {
+    width: 14%;
+}
+table th:nth-of-type(3) {
+    width: 23%;
+}
+table th:nth-of-type(4) {
+    width: 23%;
+}
+table th:nth-of-type(5) {
+    width: 20%;
+}
+</style>
 
-<h2 id="默认虚拟线程的数量："><a href="#默认虚拟线程的数量：" class="headerlink" title="默认虚拟线程的数量："></a>默认虚拟线程的数量：</h2><h3 id="源码：VirtualThread类下的-createDefaultScheduler方法"><a href="#源码：VirtualThread类下的-createDefaultScheduler方法" class="headerlink" title="源码：VirtualThread类下的 createDefaultScheduler方法"></a>源码：VirtualThread类下的 createDefaultScheduler方法</h3><figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="meta">@SuppressWarnings(&quot;removal&quot;)</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> ForkJoinPool <span class="title function_">createDefaultScheduler</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="type">ForkJoinWorkerThreadFactory</span> <span class="variable">factory</span> <span class="operator">=</span> pool -&gt; &#123;</span><br><span class="line">            PrivilegedAction&lt;ForkJoinWorkerThread&gt; pa = () -&gt; <span class="keyword">new</span> <span class="title class_">CarrierThread</span>(pool);</span><br><span class="line">            <span class="keyword">return</span> AccessController.doPrivileged(pa);</span><br><span class="line">        &#125;;</span><br><span class="line">        PrivilegedAction&lt;ForkJoinPool&gt; pa = () -&gt; &#123;</span><br><span class="line">            <span class="type">int</span> parallelism, maxPoolSize, minRunnable;</span><br><span class="line">            <span class="type">String</span> <span class="variable">parallelismValue</span> <span class="operator">=</span> System.getProperty(<span class="string">&quot;jdk.virtualThreadScheduler.parallelism&quot;</span>);</span><br><span class="line">            <span class="type">String</span> <span class="variable">maxPoolSizeValue</span> <span class="operator">=</span> System.getProperty(<span class="string">&quot;jdk.virtualThreadScheduler.maxPoolSize&quot;</span>);</span><br><span class="line">            <span class="type">String</span> <span class="variable">minRunnableValue</span> <span class="operator">=</span> System.getProperty(<span class="string">&quot;jdk.virtualThreadScheduler.minRunnable&quot;</span>);</span><br><span class="line">            <span class="comment">// parallelismValue,maxPoolSizeValue,minRunnableValue 默认为null</span></span><br><span class="line">            <span class="keyword">if</span> (parallelismValue != <span class="literal">null</span>) &#123;</span><br><span class="line">                parallelism = Integer.parseInt(parallelismValue);</span><br><span class="line">            &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">                <span class="comment">// parallelismValue 并发数 = CPU核心数</span></span><br><span class="line">                parallelism = Runtime.getRuntime().availableProcessors();</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">if</span> (maxPoolSizeValue != <span class="literal">null</span>) &#123;</span><br><span class="line">                maxPoolSize = Integer.parseInt(maxPoolSizeValue);</span><br><span class="line">                parallelism = Integer.min(parallelism, maxPoolSize);</span><br><span class="line">            &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">                <span class="comment">// maxPoolSize 最大线程数 = 256</span></span><br><span class="line">                maxPoolSize = Integer.max(parallelism, <span class="number">256</span>);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">if</span> (minRunnableValue != <span class="literal">null</span>) &#123;</span><br><span class="line">                minRunnable = Integer.parseInt(minRunnableValue);</span><br><span class="line">            &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">                <span class="comment">// minRunnableValue 最小线程数 = cpu核心数/2</span></span><br><span class="line">                minRunnable = Integer.max(parallelism / <span class="number">2</span>, <span class="number">1</span>);</span><br><span class="line">            &#125;</span><br><span class="line">            Thread.<span class="type">UncaughtExceptionHandler</span> <span class="variable">handler</span> <span class="operator">=</span> (t, e) -&gt; &#123; &#125;;</span><br><span class="line">            <span class="type">boolean</span> <span class="variable">asyncMode</span> <span class="operator">=</span> <span class="literal">true</span>; <span class="comment">// FIFO</span></span><br><span class="line">            <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ForkJoinPool</span>(parallelism, factory, handler, asyncMode,</span><br><span class="line">                         <span class="number">0</span>, maxPoolSize, minRunnable, pool -&gt; <span class="literal">true</span>, <span class="number">30</span>, SECONDS);</span><br><span class="line">        &#125;;</span><br><span class="line">        <span class="keyword">return</span> AccessController.doPrivileged(pa);</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="结论："><a href="#结论：" class="headerlink" title="结论："></a>结论：</h3><p>最小线程数 = cpu核心数/2<br>最大线程数 = 254</p>
-<h2 id="虚拟线程的数设置："><a href="#虚拟线程的数设置：" class="headerlink" title="虚拟线程的数设置："></a>虚拟线程的数设置：</h2><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">-Djdk.virtualThreadScheduler.parallelism=100 -Djdk.virtualThreadScheduler.maxPoolSize=1000</span><br></pre></td></tr></table></figure>
-<p>virtualThreadScheduler.parallelism=100 设置并发数<br>virtualThreadScheduler.maxPoolSize=1000 设置最大线程数  </p>
 ]]></content>
       <categories>
-        <category>技术</category>
+        <category>名词</category>
       </categories>
       <tags>
-        <tag>Java</tag>
+        <tag>名词</tag>
       </tags>
   </entry>
   <entry>

@@ -1,0 +1,194 @@
+[
+  {
+    "class_name": "我的作品",
+    "class_desc": "自己动手做的小项目",
+    "link_list": [
+      {
+        "name": "算法 academy · 机器学习闯关实验室",
+        "link": "/game/ml-algorithm-game.html",
+        "avatar": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='20'%20fill='%2322d3ee'/%3E%3Ctext%20x='50'%20y='68'%20font-size='46'%20text-anchor='middle'%20fill='%23070b12'%20font-family='Arial'%3EAI%3C/text%3E%3C/svg%3E",
+        "descr": "3D 交互式机器学习算法闯关游戏，边玩边学"
+      }
+    ]
+  },
+  {
+    "class_name": "开发工具",
+    "class_desc": "常用的开发工具和资源",
+    "link_list": [
+      {
+        "name": "GitHub",
+        "link": "https://github.com/",
+        "avatar": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+        "descr": "全球最大的代码托管平台"
+      },
+      {
+        "name": "Stack Overflow",
+        "link": "https://stackoverflow.com/",
+        "avatar": "https://cdn.sstatic.net/Sites/stackoverflow/Img/favicon.ico",
+        "descr": "程序员的问答社区"
+      },
+      {
+        "name": "Gitee",
+        "link": "https://gitee.com/",
+        "avatar": "https://gitee.com/assets/favicon.ico",
+        "descr": "中国最大的代码托管平台"
+      },
+      {
+        "name": "V2EX",
+        "link": "https://www.v2ex.com/",
+        "avatar": "https://www.v2ex.com/static/icon-192.png",
+        "descr": "创作者的社区"
+      },
+      {
+        "name": "SegmentFault",
+        "link": "https://segmentfault.com/",
+        "avatar": "https://segmentfault.com/favicon.ico",
+        "descr": "技术问答社区"
+      }
+    ]
+  },
+  {
+    "class_name": "学习资源",
+    "class_desc": "优质的学习平台和资源",
+    "link_list": [
+      {
+        "name": "Bilibili",
+        "link": "https://www.bilibili.com/",
+        "avatar": "https://www.bilibili.com/favicon.ico",
+        "descr": "学习up主聚集地"
+      },
+      {
+        "name": "菜鸟教程",
+        "link": "https://www.runoob.com/",
+        "avatar": "https://www.runoob.com/wp-content/themes/ruaoboo/img/favicon.ico",
+        "descr": "简单实用的编程教程"
+      },
+      {
+        "name": "掘金",
+        "link": "https://juejin.cn/",
+        "avatar": "https://lf-cdn-tos.bytegoofy.com/goofy/ai史莱姆/union/static/favicon.ico",
+        "descr": "技术社区和创作平台"
+      },
+      {
+        "name": "CSDN",
+        "link": "https://blog.csdn.net/",
+        "avatar": "https://csdnimg.cn/public/favicon.ico",
+        "descr": "中文IT技术社区"
+      },
+      {
+        "name": "知乎",
+        "link": "https://www.zhihu.com/",
+        "avatar": "https://www.zhihu.com/favicon.ico",
+        "descr": "有问题就有答案"
+      }
+    ]
+  },
+  {
+    "class_name": "在线工具",
+    "class_desc": "实用的在线工具集合",
+    "link_list": [
+      {
+        "name": "语雀",
+        "link": "https://www.yuque.com/",
+        "avatar": "https://cdn.nlark.com/yuque/0/2023/favicon.ico",
+        "descr": "专业的云端知识库"
+      },
+      {
+        "name": "Notion",
+        "link": "https://www.notion.so/",
+        "avatar": "https://www.notion.so/front-static/favicon.ico",
+        "descr": "多功能笔记和工作台"
+      },
+      {
+        "name": "草料二维码",
+        "link": "https://cli.im/",
+        "avatar": "https://cli.im/favicon.ico",
+        "descr": "免费二维码生成工具"
+      },
+      {
+        "name": "图床",
+        "link": "https://sm.ms/",
+        "avatar": "https://i.sm.ms/favicon.ico",
+        "descr": "免费图片 hosting 服务"
+      },
+      {
+        "name": "JSON格式化",
+        "link": "https://jsonlint.com/",
+        "avatar": "https://jsonlint.com/favicon.ico",
+        "descr": "JSON 格式化工具"
+      }
+    ]
+  },
+  {
+    "class_name": "云服务",
+    "class_desc": "云计算和云服务提供商",
+    "link_list": [
+      {
+        "name": "阿里云",
+        "link": "https://www.aliyun.com/",
+        "avatar": "https://img.alicdn.com/tfs/TB1.9knClDzK1RjSZFhXXcCupXa-40-40.ico",
+        "descr": "国内领先的云计算服务商"
+      },
+      {
+        "name": "腾讯云",
+        "link": "https://cloud.tencent.com/",
+        "avatar": "https://cloud.gtimg.com/favicon.ico",
+        "descr": "互联网+未来战略服务商"
+      },
+      {
+        "name": "GitHub Pages",
+        "link": "https://pages.github.com/",
+        "avatar": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+        "descr": "免费的静态网站托管"
+      },
+      {
+        "name": "Vercel",
+        "link": "https://vercel.com/",
+        "avatar": "https://vercel.com/favicon.ico",
+        "descr": "前端云服务平台"
+      },
+      {
+        "name": "Netlify",
+        "link": "https://www.netlify.com/",
+        "avatar": "https://www.netlify.com/v3/images/favicon.ico",
+        "descr": "现代化的 Web 托管平台"
+      }
+    ]
+  },
+  {
+    "class_name": "社交媒体",
+    "class_desc": "社交和网络平台",
+    "link_list": [
+      {
+        "name": "Twitter",
+        "link": "https://twitter.com/",
+        "avatar": "https://abs.twimg.com/favicons/twitter.ico",
+        "descr": "全球领先的社交媒体"
+      },
+      {
+        "name": "YouTube",
+        "link": "https://www.youtube.com/",
+        "avatar": "https://www.youtube.com/s/desktop/12d6b690/img/favicon_32x32.png",
+        "descr": "全球最大的视频分享平台"
+      },
+      {
+        "name": "微博",
+        "link": "https://weibo.com/",
+        "avatar": "https://weibo.com/favicon.ico",
+        "descr": "中国最大的社交媒体"
+      },
+      {
+        "name": "抖音",
+        "link": "https://www.douyin.com/",
+        "avatar": "https://sf16-sg.larksuitecdn.com/obj/lark/2023/favicon.ico",
+        "descr": "短视频社交平台"
+      },
+      {
+        "name": "Reddit",
+        "link": "https://www.reddit.com/",
+        "avatar": "https://www.redditstatic.com/shreddit/assets/favicon/32x32.png",
+        "descr": "美国版贴吧"
+      }
+    ]
+  }
+]

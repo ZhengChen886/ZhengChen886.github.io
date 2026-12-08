@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法 academy · 机器学习闯关实验室</title>
+<style>
+  :root{
+    --bg:#070b12; --panel:#0f1520; --panel2:#151d2b; --line:#243044;
+    --txt:#e8eef8; --mut:#93a4bd; --dim:#5d6b82;
+    --cyan:#22d3ee; --teal:#2dd4bf; --amber:#fbbf24; --violet:#a78bfa;
+    --rose:#fb7185; --green:#34d399; --blue:#60a5fa;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--txt);overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  canvas{display:block}
+  .screen{position:absolute;inset:0;display:none}
+  .screen.on{display:flex}
+
+  /* ---------- 标题页 ---------- */
+  #title{flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 35%,#12203a 0%,#070b12 62%);text-align:center}
+  .badge{font-size:12px;letter-spacing:3px;color:var(--cyan);border:0.5px solid var(--cyan);
+    border-radius:20px;padding:5px 16px;margin-bottom:26px}
+  #title h1{font-size:52px;font-weight:500;letter-spacing:4px;margin-bottom:10px}
+  #title h1 span{color:var(--cyan)}
+  .subtitle{font-size:15px;color:var(--mut);margin-bottom:44px;letter-spacing:1px}
+  .cta{background:var(--cyan);color:#04121a;border:none;border-radius:30px;
+    padding:14px 42px;font-size:15px;font-weight:500;cursor:pointer;transition:.2s}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(34,211,238,.3)}
+  .title-foot{position:absolute;bottom:28px;font-size:12px;color:var(--dim)}
+
+  /* ---------- 通用顶栏 ---------- */
+  .topbar{position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;
+    justify-content:space-between;padding:0 28px;border-bottom:0.5px solid var(--line);
+    background:rgba(7,11,18,.75);z-index:10}
+  .topbar .brand{font-size:15px;font-weight:500;letter-spacing:1px}
+  .topbar .brand b{color:var(--cyan);font-weight:500}
+  .icon-btn{background:transparent;border:0.5px solid var(--line);color:var(--mut);
+    border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;transition:.2s}
+  .icon-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  /* ---------- 地图页 ---------- */
+  #map{flex-direction:column;background:
+    radial-gradient(circle at 20% 20%,rgba(34,211,238,.07),transparent 35%),
+    radial-gradient(circle at 80% 80%,rgba(167,139,250,.07),transparent 35%),var(--bg)}
+  .map-head{padding:88px 40px 8px}
+  .map-head h2{font-size:26px;font-weight:500;margin-bottom:6px}
+  .map-head p{font-size:13px;color:var(--mut)}
+  .progress-wrap{margin-left:auto;text-align:right}
+  .progress-wrap .num{font-size:22px;color:var(--cyan)}
+  .progress-wrap .lbl{font-size:12px;color:var(--mut)}
+  .level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:18px;padding:28px 40px 40px;overflow-y:auto;align-content:start}
+  .lvl-card{position:relative;background:var(--panel);border:0.5px solid var(--line);
+    border-radius:14px;padding:20px;cursor:pointer;transition:.2s;overflow:hidden}
+  .lvl-card:hover:not(.lock){transform:translateY(-4px);border-color:var(--cyan)}
+  .lvl-card.lock{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+  .lvl-card .idx{font-size:12px;color:var(--dim);letter-spacing:2px}
+  .lvl-card h3{font-size:18px;font-weight:500;margin:10px 0 6px}
+  .lvl-card .tag{font-size:11px;color:var(--violet);border:0.5px solid var(--violet);
+    border-radius:12px;padding:2px 9px;display:inline-block}
+  .lvl-card p{font-size:12px;color:var(--mut);line-height:1.7;margin-top:12px}
+  .lvl-card .foot{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+  .stars{font-size:15px;letter-spacing:2px;color:var(--amber)}
+  .lvl-card .go{font-size:12px;color:var(--cyan)}
+  .lock-mark{position:absolute;right:18px;top:18px;width:15px;height:11px;border:2px solid var(--dim);
+    border-radius:3px;margin-top:6px}
+  .lock-mark::before{content:"";position:absolute;width:9px;height:8px;border:2px solid var(--dim);
+    border-bottom:none;border-radius:6px 6px 0 0;left:1px;top:-9px}
+
+  /* ---------- 游戏页 ---------- */
+  #game{flex-direction:column}
+  .game-body{position:absolute;top:60px;bottom:0;left:0;right:0;display:grid;
+    grid-template-columns:300px 1fr 320px}
+  .panel{background:var(--panel);overflow-y:auto;padding:22px}
+  .panel.left{border-right:0.5px solid var(--line)}
+  .panel.right{border-left:0.5px solid var(--line)}
+  .panel h4{font-size:11px;color:var(--dim);letter-spacing:2px;margin-bottom:10px}
+  .concept-text{font-size:13px;line-height:1.85;color:var(--txt)}
+  .concept-text em{color:var(--cyan);font-style:normal}
+  .divider{height:0.5px;background:var(--line);margin:20px 0}
+  .goal-box{background:var(--panel2);border-left:2px solid var(--amber);
+    border-radius:0 8px 8px 0;padding:12px 14px;font-size:12px;line-height:1.7;color:var(--mut)}
+  .goal-box b{color:var(--amber);font-weight:500}
+  .stage{position:relative;background:radial-gradient(circle at 50% 50%,#0d1626,#070b12 75%)}
+  #gl{position:absolute;inset:0}
+  .stage-tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+    background:rgba(15,21,32,.9);border:0.5px solid var(--line);border-radius:20px;
+    padding:8px 18px;font-size:12px;color:var(--mut);white-space:nowrap;pointer-events:none}
+  .feedback{position:absolute;left:50%;top:16px;transform:translateX(-50%);
+    background:rgba(15,21,32,.92);border:0.5px solid var(--line);border-radius:10px;
+    padding:10px 18px;font-size:13px;color:var(--txt);text-align:center;min-width:280px;pointer-events:none}
+  .feedback .big{font-size:17px;color:var(--cyan);font-weight:500}
+  .feedback.good{border-color:var(--green)}
+  .feedback.good .big{color:var(--green)}
+
+  .ctrl{margin-bottom:18px}
+  .ctrl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .ctrl-label{font-size:13px;color:var(--txt)}
+  .ctrl-val{font-size:13px;color:var(--cyan);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+  .btn{width:100%;background:var(--panel2);border:0.5px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:10px;font-size:13px;cursor:pointer;transition:.2s;margin-bottom:9px}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.on{background:rgba(34,211,238,.12);border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{background:var(--cyan);color:#04121a;border-color:var(--cyan);font-weight:500}
+  .btn.primary:hover{background:#67e8f9}
+  .legend{margin-top:18px;font-size:12px;color:var(--mut);line-height:2}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .hint{font-size:12px;color:var(--dim);line-height:1.7;margin-top:14px}
+
+  /* ---------- 完成弹窗 ---------- */
+  #modal{position:absolute;inset:0;background:rgba(3,6,12,.78);display:none;
+    align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(4px)}
+  #modal.on{display:flex}
+  .modal-card{background:var(--panel);border:0.5px solid var(--cyan);border-radius:18px;
+    padding:34px 38px;max-width:440px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .modal-card h2{font-size:26px;font-weight:500;margin-bottom:8px;color:var(--cyan)}
+  .modal-card .st{font-size:30px;letter-spacing:6px;color:var(--amber);margin:16px 0}
+  .modal-card p{font-size:13px;line-height:1.8;color:var(--mut);margin-bottom:24px}
+  .modal-btns{display:flex;gap:10px}
+  .modal-btns .btn{margin:0}
+</style>
+</head>
+<body>
+
+<div id="title" class="screen on">
+  <a href="/" class="home-link" style="position:absolute;top:22px;left:28px;background:transparent;border:0.5px solid var(--line);color:var(--mut);border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;transition:.2s;text-decoration:none" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--mut)'">← 返回博客</a>
+  <div class="badge">INTERACTIVE ML LAB</div>
+  <h1>算法<span> academy</span></h1>
+  <p class="subtitle">可交互机器学习闯关实验室</p>
+  <button class="cta" id="startBtn">开始冒险 →</button>
+  <div class="title-foot">7 个关卡 · 从 KNN 到 PCA · 拖动参数，亲眼看见算法在学习</div>
+</div>
+
+<div id="map" class="screen">
+  <div class="topbar">
+    <a href="/" class="home-link" style="background:transparent;border:0.5px solid var(--line);color:var(--mut);border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;text-decoration:none;transition:.2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--mut)'">← 返回首页</a>
+    <div class="brand">算法 <b>academy</b></div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <button class="icon-btn" id="resetBtn">重置进度</button>
+      <button class="icon-btn" id="mapSoundBtn">音效：开</button>
+    </div>
+  </div>
+  <div class="map-head" style="display:flex;justify-content:space-between;align-items:end">
+    <div>
+      <h2>学习路线图</h2>
+      <p>由浅入深，每通关一个算法解锁下一个。点击卡片进入实验台。</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="num" id="progNum">0 / 7</div>
+      <div class="lbl">已掌握算法</div>
+    </div>
+  </div>
+  <div class="level-grid" id="levelGrid"></div>
+</div>
+
+<div id="game" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" id="backBtn">← 路线图</button>
+    <div class="brand" id="gameTitle">关卡</div>
+    <button class="icon-btn" id="soundBtn">音效：开</button>
+  </div>
+  <div class="game-body">
+    <aside class="panel left">
+      <h4>核心概念</h4>
+      <div class="concept-text" id="conceptText"></div>
+      <div class="divider"></div>
+      <h4>通关目标</h4>
+      <div class="goal-box" id="goalBox"></div>
+    </aside>
+    <main class="stage">
+      <canvas id="gl"></canvas>
+      <div class="feedback" id="feedback"></div>
+      <div class="stage-tip" id="stageTip"></div>
+    </main>
+    <aside class="panel right">
+      <h4>实验控制台</h4>
+      <div id="controls"></div>
+      <div class="divider"></div>
+      <h4>图例</h4>
+      <div class="legend" id="legend"></div>
+      <div class="hint" id="hint"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="modal">
+  <div class="modal-card">
+    <h2 id="modalTitle">通关！</h2>
+    <div class="st" id="modalStars">★★★</div>
+    <p id="modalText"></p>
+    <div class="modal-btns">
+      <button class="btn" id="modalMap">返回路线图</button>
+      <button class="btn primary" id="modalNext">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script>
+
+/* ================= 音效系统（Web Audio 程序化合成） ================= */
+const Audio = {
+  ctx:null, on:true,
+  boot(){ if(!this.ctx) this.ctx = new (window.AudioContext||window.webkitAudioContext)(); if(this.ctx.state==='suspended') this.ctx.resume(); },
+  tone(freq, dur, type='sine', vol=.12, delay=0){
+    if(!this.on) return; this.boot();
+    const t = this.ctx.currentTime + delay;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+dur+0.02);
+  },
+  click(){ this.tone(520,.08,'sine',.07); },
+  good(){ this.tone(660,.1,'sine',.09); this.tone(880,.14,'sine',.08,.09); },
+  bad(){ this.tone(180,.18,'sawtooth',.07); },
+  win(){ [523,659,784,1047].forEach((f,i)=>this.tone(f,.32,'triangle',.11,i*.11)); },
+  toggle(){ this.on=!this.on; return this.on; }
+};
+
+/* ================= 三维场景 ================= */
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
+camera.position.set(0,0,15); camera.lookAt(0,0,0);
+scene.add(new THREE.AmbientLight(0xffffff,1.5));
+const dir = new THREE.DirectionalLight(0xffffff,1.2); dir.position.set(3,5,8); scene.add(dir);
+const raycaster = new THREE.Raycaster();
+const dragPlane = new THREE.Plane(new THREE.Vector3(0,0,1),0);
+
+let world=null;                 // 当前关卡 root group
+let levelIdx=0, level=null;
+let dragTargets=[];             // {mesh, cb}
+let activeDrag=null;
+let solved=false;
+
+const C = {cyan:0x22d3ee, amber:0xfbbf24, violet:0xa78bfa, rose:0xfb7185,
+           green:0x34d399, blue:0x60a5fa, gray:0x64748b, white:0xf1f5f9};
+
+function resize(){
+  const stage = canvas.parentElement;
+  const w=stage.clientWidth, h=stage.clientHeight;
+  if(w===0||h===0) return;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+
+function clearWorld(){
+  if(world){ scene.remove(world); world.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); }
+  world=new THREE.Group(); scene.add(world); dragTargets=[]; activeDrag=null; solved=false;
+}
+
+function ball(x,y,color,r=.16,emissive=.18){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),
+    new THREE.MeshStandardMaterial({color,roughness:.42,metalness:.05,
+      emissive:new THREE.Color(color).multiplyScalar(emissive)}));
+  m.position.set(x,y,0); world.add(m); return m;
+}
+function seg(a,b,color,opacity=1,dashed=false){
+  const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);
+  const mat=dashed?new THREE.LineDashedMaterial({color,transparent:opacity<1,opacity,dashSize:.22,gapSize:.14})
+                  :new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity});
+  const l=new THREE.Line(geo,mat); if(dashed)l.computeLineDistances(); world.add(l); return l;
+}
+function grid(){
+  const pts=[];
+  for(let i=-5;i<=5;i++){ pts.push(new THREE.Vector3(i,-4.2,-1),new THREE.Vector3(i,4.2,-1));
+                          pts.push(new THREE.Vector3(-6.4,i,-1),new THREE.Vector3(6.4,i,-1)); }
+  const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color:0x1c2a40,transparent:true,opacity:.55}));
+  world.add(l);
+}
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const rnd=(r,a,b)=>a+(b-a)*r();
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+/* 鼠标拖拽：屏幕坐标 → 世界平面 z=0 */
+function pointerWorld(e){
+  const rect=canvas.getBoundingClientRect();
+  const ndc=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1, -((e.clientY-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  const p=new THREE.Vector3(); raycaster.ray.intersectPlane(dragPlane,p); return p;
+}
+canvas.addEventListener('pointerdown',e=>{
+  const rect=canvas.getBoundingClientRect();
+  const ndc=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1, -((e.clientY-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  const hits=raycaster.intersectObjects(dragTargets.map(d=>d.mesh));
+  if(hits.length){ activeDrag=dragTargets.find(d=>d.mesh===hits[0].object); canvas.setPointerCapture(e.pointerId); Audio.click(); }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!activeDrag) return;
+  const p=pointerWorld(e); activeDrag.cb(p);
+  if(level&&level.S) level.S.refresh();
+  evaluate();
+});
+canvas.addEventListener('pointerup',()=>{ activeDrag=null; });
+canvas.addEventListener('pointercancel',()=>{ activeDrag=null; });
+
+/* ================= 关卡定义 ================= */
+const LEVELS = [
+  /* ---------- 1. KNN ---------- */
+  {
+    name:'K 近邻', tag:'监督学习 · 分类',
+    subtitle:'物以类聚，看你最近的邻居是谁',
+    concept:`K 近邻（KNN）是最直观的分类算法：一个未知样本属于哪一类，<em>由离它最近的 K 个邻居投票决定</em>。<br><br>它不需要"训练"出复杂模型，而是把整个训练集当作记忆。距离通常用欧氏距离衡量，K 的选择决定了决策边界的平滑程度。`,
+    goal:'拖动<em>白色未知点</em>，让它落进 <em>青色阵营</em> 的地盘；并调整 K 观察投票结果。',
+    tip:'K=1 时只看最近一个邻居，K 越大越"民主"。点"提交答案"判定。',
+    legend:`<span><i class="dot" style="background:var(--cyan)"></i>类别 A（青）</span><br>
+            <span><i class="dot" style="background:var(--amber)"></i>类别 B（琥珀）</span><br>
+            <span><i class="dot" style="background:var(--violet)"></i>K 个最近邻 / 未知点</span>`,
+    build(S){
+      grid(); const r=rng(7);
+      S.data=[];
+      for(let i=0;i<9;i++) S.data.push({x:rnd(r,-4,-.8),y:rnd(r,-2.8,2.8),c:0});
+      for(let i=0;i<9;i++) S.data.push({x:rnd(r,.8,4),y:rnd(r,-2.8,2.8),c:1});
+      S.data.forEach(p=>p.m=ball(p.x,p.y,p.c?C.amber:C.cyan));
+      S.unknown={x:0,y:0};
+      S.um=ball(0,0,C.white,.24,.5);
+      dragTargets.push({mesh:S.um,cb:p=>{ S.unknown.x=clamp(p.x,-6,6); S.unknown.y=clamp(p.y,-4,4);
+        S.um.position.set(S.unknown.x,S.unknown.y,0); }});
+      S.lines=new THREE.LineSegments(new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({color:C.violet,transparent:true,opacity:.5}));
+      world.add(S.lines);
+      S.k=3;
+      S.controls=[{key:'k',label:'邻居数 K',type:'range',min:1,max:9,step:2,get:()=>S.k,
+        set:v=>{S.k=v;}}];
+      S.actions=[{key:'submit',label:'提交答案',style:'primary'}];
+      S.refresh=()=>{
+        const d=S.data.map(p=>({p,dist:Math.hypot(p.x-S.unknown.x,p.y-S.unknown.y)})).sort((a,b)=>a.dist-b.dist);
+        const near=d.slice(0,S.k);
+        const pos=[]; near.forEach(o=>{ pos.push(S.unknown.x,S.unknown.y,0,o.p.x,o.p.y,0); });
+        S.lines.geometry.dispose(); S.lines.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+        const cnt=[0,0]; near.forEach(o=>cnt[o.p.c]++);
+        S.vote=cnt; S.pred=cnt[0]>cnt[1]?'类别 A（青）':'类别 B（琥珀）';
+        setFeedback(`<span class="big">${S.pred}</span> ｜ 青 ${cnt[0]} 票 : 琥珀 ${cnt[1]} 票`,'');
+      };
+      S.action=key=>{
+        if(S.vote[0]>S.vote[1]){ markWin(3); } else { Audio.bad(); setFeedback('还不是青色阵营，拖动白点再试试','bad'); }
+      };
+      S.judge=()=>S.vote[0]>S.vote[1];
+      S.stars=()=>S.vote[0]-S.vote[1]>=2?3:2;
+    }
+  },
+
+  /* ---------- 2. 线性回归 ---------- */
+  {
+    name:'线性回归', tag:'监督学习 · 回归',
+    subtitle:'用一条直线，概括所有数据的趋势',
+    concept:`线性回归假设输入 x 与输出 y 之间存在<em>线性关系 y = wx + b</em>。算法要做的就是找到最合适的权重 w 和偏置 b。<br><br>如何算"最合适"？最小化所有样本的<em>预测误差平方和</em>（MSE）。图中红线就是每个点的误差。`,
+    goal:'调节 <em>权重 w</em> 和 <em>偏置 b</em>，把均方误差 MSE 降到 <em>0.30 以下</em>。',
+    tip:'先调斜率让直线"倾斜方向"对，再调截距上下平移。红色线段越短越好。',
+    legend:`<span><i class="dot" style="background:var(--cyan)"></i>训练样本</span><br>
+            <span><i class="dot" style="background:var(--rose)"></i>预测误差</span><br>
+            <span><i class="dot" style="background:var(--amber)"></i>拟合直线</span>`,
+    build(S){
+      grid(); const r=rng(21); S.data=[];
+      S.wtrue=1.1; S.btrue=.4;
+      for(let i=0;i<16;i++){ const x=rnd(r,-4.6,4.6); S.data.push({x,y:S.wtrue*x+S.btrue+rnd(r,-.55,.55)}); }
+      S.data.forEach(p=>p.m=ball(p.x,p.y,C.cyan,.14));
+      S.line=seg([-6,0,0],[6,0,0],C.amber,1);
+      S.errs=new THREE.LineSegments(new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({color:C.rose,transparent:true,opacity:.7})); world.add(S.errs);
+      S.w=0; S.b=0;
+      S.controls=[
+        {key:'w',label:'权重 w（斜率）',type:'range',min:-0.5,max:2.5,step:.02,get:()=>S.w,set:v=>S.w=+v},
+        {key:'b',label:'偏置 b（截距）',type:'range',min:-3,max:3,step:.05,get:()=>S.b,set:v=>S.b=+v}
+      ];
+      S.refresh=()=>{
+        const y1=S.w*-6+S.b, y2=S.w*6+S.b;
+        S.line.geometry.dispose(); S.line.geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-6,y1,0),new THREE.Vector3(6,y2,0)]);
+        let mse=0; const pos=[];
+        S.data.forEach(p=>{ const yh=S.w*p.x+S.b; mse+=(p.y-yh)**2; pos.push(p.x,p.y,0,p.x,yh,0); });
+        mse/=S.data.length; S.mse=mse;
+        S.errs.geometry.dispose(); S.errs.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+        setFeedback(`均方误差 MSE = <span class="big ${mse<.3?'ok':''}">${mse.toFixed(2)}</span> ｜ 目标 &lt; 0.30`,mse<.3?'good':'');
+      };
+      S.judge=()=>S.mse<.3;
+      S.stars=()=>S.mse<.18?3:2;
+      S.autoWin=true;
+    }
+  },
+
+  /* ---------- 3. K-Means ---------- */
+  {
+    name:'K-Means 聚类', tag:'无监督学习 · 聚类',
+    subtitle:'没有标签，也能把相似的数据聚成团',
+    concept:`K-Means 处理<em>没有标签</em>的数据：把样本自动分成 K 个簇。它反复做两件事——<br><br>① <em>分配</em>：每个点归入离它最近的簇中心；<br>② <em>更新</em>：把簇中心移动到该簇所有点的平均位置。<br><br>不断重复，直到中心不再移动。`,
+    goal:'拖动 3 个<em>簇中心</em>靠近三团数据，反复点击 <em>迭代一次</em>，让簇内平方和降到 <em>8 以下</em>。',
+    tip:'先粗略把三个中心放到三团数据附近，再迭代收敛更快。',
+    legend:`<span><i class="dot" style="background:var(--cyan)"></i>簇 1</span>
+            <span><i class="dot" style="background:var(--amber)"></i>簇 2</span><br>
+            <span><i class="dot" style="background:var(--violet)"></i>簇 3　<i class="dot" style="background:var(--gray)"></i>未分配`,
+    build(S){
+      grid(); const r=rng(33); S.data=[];
+      const centers=[[-3.4,2],[3.2,1.8],[0,-2.4]];
+      centers.forEach((c,k)=>{ for(let i=0;i<10;i++){
+        const p={x:c[0]+rnd(r,-.55,.55),y:c[1]+rnd(r,-.55,.55),c:k};
+        p.m=ball(p.x,p.y,C.gray,.13); S.data.push(p);
+      }});
+      S.centers=[{x:-4.5,y:-3.2},{x:4.2,y:3.0},{x:0.5,y:3.4}];
+      S.cm=[]; const cols=[C.cyan,C.amber,C.violet];
+      S.centers.forEach((c,k)=>{ const m=ball(c.x,c.y,cols[k],.28,.5); S.cm.push(m);
+        dragTargets.push({mesh:m,cb:p=>{ c.x=clamp(p.x,-6,6); c.y=clamp(p.y,-4,4); m.position.set(c.x,c.y,0); }}); });
+      S.controls=[];
+      S.actions=[{key:'iter',label:'迭代一次',style:''}];
+      S.iter=0;
+      S.refresh=()=>{
+        let inertia=0;
+        S.data.forEach(p=>{
+          let best=0,bd=1e9;
+          S.centers.forEach((c,k)=>{ const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;best=k;} });
+          p.c=best; p.m.material.color.setHex([C.cyan,C.amber,C.violet][best]); inertia+=bd;
+        });
+        S.inertia=inertia;
+        setFeedback(`迭代 ${S.iter} 次 ｜ 簇内平方和 = <span class="big ${inertia<8?'ok':''}">${inertia.toFixed(1)}</span> ｜ 目标 &lt; 8`,inertia<8?'good':'');
+      };
+      S.action=key=>{
+        if(key==='iter'){
+          S.iter++;
+          // 更新：中心移到各自成员均值
+          S.centers.forEach((c,k)=>{
+            const pts=S.data.filter(p=>p.c===k); if(!pts.length)return;
+            c.x=pts.reduce((s,p)=>s+p.x,0)/pts.length; c.y=pts.reduce((s,p)=>s+p.y,0)/pts.length;
+            S.cm[k].position.set(c.x,c.y,0);
+          });
+          Audio.click(); S.refresh();
+        }
+      };
+      S.judge=()=>S.inertia<8;
+      S.stars=()=>S.inertia<7?3:2;
+      S.autoWin=true;
+    }
+  },
+
+  /* ---------- 4. 决策树 ---------- */
+  {
+    name:'决策树', tag:'监督学习 · 分类',
+    subtitle:'一连串"是 / 否"问题，把数据一步步分开',
+    concept:`决策树用树状结构做判断：每个<em>内部节点</em>检验一个特征，每条<em>分支</em>是一个判断结果，<em>叶子节点</em>给出最终类别。<br><br>构建的关键是每次分裂时选择"最能区分数据"的特征与阈值，常用<em>信息增益</em>或<em>基尼不纯度</em>来衡量。`,
+    goal:'选择切分方向并拖动<em>分割线</em>，把青色与琥珀色点<em>完全分开</em>（纯度 100%）。',
+    tip:'这是一个"根节点分裂"：选对方向（横 or 竖），再挪到两类之间的空隙。',
+    legend:`<span><i class="dot" style="background:var(--cyan)"></i>类别 A</span>
+            <span><i class="dot" style="background:var(--amber)"></i>类别 B</span><br>
+            <span><i class="dot" style="background:var(--white)"></i>当前分割线</span>`,
+    build(S){
+      grid(); const r=rng(44); S.data=[];
+      for(let i=0;i<10;i++) S.data.push({x:rnd(r,-4.4,-.7),y:rnd(r,-2.8,2.8),c:0});
+      for(let i=0;i<10;i++) S.data.push({x:rnd(r,.7,4.4),y:rnd(r,-2.8,2.8),c:1});
+      S.data.forEach(p=>ball(p.x,p.y,p.c?C.amber:C.cyan,.15));
+      S.axis='x'; S.pos=-2.6;
+      S.line=seg([0,-4.2,0],[0,4.2,0],C.white,1);
+      S.cl=ball(-2.6,0,C.white,.22,.4);
+      dragTargets.push({mesh:S.cl,cb:p=>{ S.pos=S.axis==='x'?clamp(p.x,-5,5):clamp(p.y,-4,4); }});
+      S.controls=[
+        {key:'axis',label:'切分特征',type:'toggle',opts:[['x','按 X 竖切'],['y','按 Y 横切']],get:()=>S.axis,set:v=>S.axis=v},
+        {key:'pos',label:'切分阈值',type:'range',min:-4,max:4,step:.05,get:()=>S.pos,
+          set:v=>{S.pos=+v;S.cl.position.set(S.axis==='x'?S.pos:0,S.axis==='x'?0:S.pos,0);}}
+      ];
+      S.actions=[{key:'submit',label:'提交分裂',style:'primary'}];
+      S.refresh=()=>{
+        S.line.geometry.dispose();
+        S.line.geometry=S.axis==='x'
+          ? new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(S.pos,-4.2,0),new THREE.Vector3(S.pos,4.2,0)])
+          : new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-6,S.pos,0),new THREE.Vector3(6,S.pos,0)]);
+        S.cl.position.set(S.axis==='x'?S.pos:0,S.axis==='x'?0:S.pos,0);
+        let correct=0; S.data.forEach(p=>{ const v=S.axis==='x'?p.x:p.y; if((v<S.pos?0:1)===p.c)correct++; });
+        S.acc=correct/S.data.length;
+        setFeedback(`分类准确率 = <span class="big ${S.acc===1?'ok':''}">${Math.round(S.acc*100)}%</span> ｜ 目标 100%`,S.acc===1?'good':'');
+      };
+      S.action=key=>{ if(key==='submit'){ if(S.acc===1) markWin(S.axis==='x'?3:2); else{Audio.bad();setFeedback('还有点被分错，再挪挪分割线','bad');} } };
+      S.judge=()=>S.acc===1;
+      S.stars=()=>S.axis==='x'?3:2;
+    }
+  },
+
+  /* ---------- 5. 逻辑回归 ---------- */
+  {
+    name:'逻辑回归', tag:'监督学习 · 分类',
+    subtitle:'名字叫回归，其实输出的是"概率"',
+    concept:`逻辑回归在线性模型外面套了一层 <em>Sigmoid 函数</em>，把任意分数压缩到 0~1 之间，当作"属于正类的概率"。<br><br>当概率大于 0.5 判为一类，否则另一类。它学到的仍是一条<em>线性决策边界</em>，但输出带概率解释。`,
+    goal:'调节 <em>斜率 w</em> 与 <em>偏置 b</em>，让决策边界正确分开两类，准确率达到 <em>100%</em>。',
+    tip:'背景色块显示模型给出的概率场：越靠近边界颜色越淡，越远越浓。',
+    legend:`<span><i class="dot" style="background:var(--cyan)"></i>正类（概率高）</span>
+            <span><i class="dot" style="background:var(--amber)"></i>负类</span><br>
+            <span><i class="dot" style="background:var(--white)"></i>决策边界（p=0.5）</span>`,
+    build(S){
+      grid(); const r=rng(55); S.data=[];
+      for(let i=0;i<11;i++){ const x=rnd(r,-4.4,-.4), y=rnd(r,.2,3.3); S.data.push({x,y,c:0,m:ball(x,y,C.cyan,.15)}); }
+      for(let i=0;i<11;i++){ const x=rnd(r,-4.4,-.4), y=rnd(r,-3.3,-.2); S.data.push({x,y,c:1,m:ball(x,y,C.amber,.15)}); }
+      // 概率场
+      const gp=[],gc=[];
+      for(let x=-6;x<=6;x+=.5) for(let y=-4;y<=4;y+=.5){ gp.push(x,y,-1.2); gc.push(0,0,0); }
+      S.field=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(gp,3))
+        .setAttribute('color',new THREE.Float32BufferAttribute(gc,3)),
+        new THREE.PointsMaterial({size:.09,vertexColors:true,transparent:true,opacity:.9}));
+      world.add(S.field);
+      S.line=seg([-6,0,0],[6,0,0],C.white,1);
+      S.w=1.2; S.b=1.2;
+      S.controls=[
+        {key:'w',label:'权重 w',type:'range',min:-1,max:4,step:.02,get:()=>S.w,set:v=>S.w=+v},
+        {key:'b',label:'偏置 b',type:'range',min:-3,max:3,step:.05,get:()=>S.b,set:v=>S.b=+v}
+      ];
+      S.refresh=()=>{
+        const y1=S.w*-6+S.b, y2=S.w*6+S.b;
+        S.line.geometry.dispose(); S.line.geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-6,y1,0),new THREE.Vector3(6,y2,0)]);
+        let correct=0;
+        S.data.forEach(p=>{ if(((p.y-(S.w*p.x+S.b))>0?0:1)===p.c)correct++; });
+        S.acc=correct/S.data.length;
+        // 更新概率场颜色：score = y - (wx+b)，越大越可能是正类（青）
+        const col=S.field.geometry.attributes.color; let i=0;
+        for(let x=-6;x<=6;x+=.5) for(let y=-4;y<=4;y+=.5){
+          const z=y-(S.w*x+S.b); const prob=1/(1+Math.exp(-z*2.5));
+          const c1=new THREE.Color(C.cyan), c2=new THREE.Color(C.amber);
+          const base=prob>.5?c1:c2; const k=Math.abs(prob-.5)*2*.45+.12;
+          col.setXYZ(i++,base.r*k,base.g*k,base.b*k);
+        }
+        col.needsUpdate=true;
+        setFeedback(`分类准确率 = <span class="big ${S.acc===1?'ok':''}">${Math.round(S.acc*100)}%</span> ｜ 目标 100%`,S.acc===1?'good':'');
+      };
+      S.judge=()=>S.acc===1;
+      S.stars=()=>S.acc===1?3:2;
+      S.autoWin=true;
+    }
+  },
+
+  /* ---------- 6. SVM ---------- */
+  {
+    name:'支持向量机', tag:'监督学习 · 分类',
+    subtitle:'不只分对，还要把"安全距离"撑到最大',
+    concept:`SVM 的目标不仅是把两类分开，更要找到<em>间隔（margin）最大</em>的那条分界线。间隔边缘上离分界线最近的几个点叫<em>支持向量</em>——它们决定了分界线的位置。<br><br>更大的间隔意味着面对新数据时更鲁棒、更不容易出错。`,
+    goal:'移动<em>分界线</em>的位置，并撑开<em>间隔宽度</em>：既要完全分对，又要让间隔尽可能大且两侧不侵入对方阵营。',
+    tip:'两条虚线是间隔边界。最佳间隔宽度是固定的——找到它，别超过也别太小。',
+    legend:`<span><i class="dot" style="background:var(--cyan)"></i>类别 A</span>
+            <span><i class="dot" style="background:var(--amber)"></i>类别 B</span><br>
+            <span><i class="dot" style="background:var(--green)"></i>支持向量</span>`,
+    build(S){
+      grid(); const r=rng(66); S.data=[];
+      for(let i=0;i<9;i++) S.data.push({x:rnd(r,-4,-1.6),y:rnd(r,-2.6,2.6),c:0});
+      for(let i=0;i<9;i++) S.data.push({x:rnd(r,1.6,4),y:rnd(r,-2.6,2.6),c:1});
+      S.data.forEach(p=>p.m=ball(p.x,p.y,p.c?C.amber:C.cyan,.15));
+      const leftB=Math.min(...S.data.filter(p=>p.c===1).map(p=>p.x));
+      const rightA=Math.max(...S.data.filter(p=>p.c===0).map(p=>p.x));
+      S.bestC=(leftB+rightA)/2; S.bestW=(leftB-rightA); // 最大间隔宽度
+      // 真正的支持向量：最靠近中间的那个 A 类点 与 最靠近中间的 B 类点
+      const svA=S.data.filter(p=>p.c===0).reduce((a,b)=>b.x>a.x?b:a);
+      const svB=S.data.filter(p=>p.c===1).reduce((a,b)=>b.x<a.x?b:a);
+      svA.isSV=true; svB.isSV=true;
+      S.c=0; S.w=1;
+      S.mid=seg([0,-4.2,0],[0,4.2,0],C.white,1);
+      S.m1=seg([0,-4.2,0],[0,4.2,0],C.green,.7,true);
+      S.m2=seg([0,-4.2,0],[0,4.2,0],C.green,.7,true);
+      S.handle=ball(0,3.2,C.white,.24,.5);
+      dragTargets.push({mesh:S.handle,cb:p=>{ S.c=clamp(p.x,-4,4); S.handle.position.set(S.c,3.2,0); }});
+      S.controls=[
+        {key:'c',label:'分界线位置',type:'range',min:-3,max:3,step:.05,get:()=>S.c,set:v=>{S.c=+v;S.handle.position.x=S.c;}},
+        {key:'w',label:'间隔宽度',type:'range',min:.3,max:6,step:.05,get:()=>S.w,set:v=>S.w=+v}
+      ];
+      S.refresh=()=>{
+        [[S.mid,S.c],[S.m1,S.c-S.w/2],[S.m2,S.c+S.w/2]].forEach(([l,x])=>{
+          l.geometry.dispose(); l.geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,-4.2,0),new THREE.Vector3(x,4.2,0)]);
+          if(l.material.isLineDashedMaterial)l.computeLineDistances();
+        });
+        let wrong=0,invade=0;
+        S.data.forEach(p=>{
+          const side=p.x<S.c?0:1;
+          if(side!==p.c)wrong++;
+          if(Math.abs(p.x-S.c)<S.w/2)invade++;
+          p.m.material.color.setHex(p.isSV&&Math.abs(p.x-S.c)<S.w/2+.35?C.green:(p.c?C.amber:C.cyan));
+        });
+        const good=wrong===0&&invade===0&&Math.abs(S.w-S.bestW)<.35;
+        setFeedback(`分错 ${wrong} 个 ｜ 间隔侵入 ${invade} 个 ｜ 当前间隔 ${S.w.toFixed(2)}（最优约 ${S.bestW.toFixed(2)}）`,good?'good':'');
+        if(good) S._good=true; else S._good=false;
+      };
+      S.judge=()=>S._good===true;
+      S.stars=()=>3;
+      S.autoWin=true;
+    }
+  },
+
+  /* ---------- 7. PCA ---------- */
+  {
+    name:'主成分分析', tag:'无监督学习 · 降维',
+    subtitle:'在高维数据里，找到"信息量最大"的方向',
+    concept:`PCA 是一种降维方法：它寻找数据方差最大的方向作为<em>第一主成分</em>，把高维数据投影到这个方向上，用更少的维度保留尽可能多的信息。<br><br>直观理解：把一团椭球状的数据拍扁，<em>沿着最长的那根轴</em>看过去，丢失的信息最少。`,
+    goal:'旋转<em>投影方向</em>，让投影方差达到最大（约 3.5 以上），找到数据的主轴。',
+    tip:'灰色细线是每个点在投影方向上的投影。方差越大，说明这个方向保留的信息越多。',
+    legend:`<span><i class="dot" style="background:var(--violet)"></i>数据点</span>
+            <span><i class="dot" style="background:var(--cyan)"></i>当前投影方向</span>`,
+    build(S){
+      grid(); const r=rng(77); S.data=[];
+      const theta=Math.PI/6;
+      for(let i=0;i<46;i++){
+        const a=rnd(r,-2.6,2.6)*1.5, b=rnd(r,-.42,.42)*.25;
+        const x=a*Math.cos(theta)-b*Math.sin(theta), y=a*Math.sin(theta)+b*Math.cos(theta);
+        const m=ball(x,y,C.violet,.12); S.data.push({x,y,m});
+      }
+      S.axis=0;
+      S.dir=seg([-6,0,0],[6,0,0],C.cyan,1);
+      S.proj=new THREE.LineSegments(new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({color:0x3a4a63,transparent:true,opacity:.7})); world.add(S.proj);
+      S.controls=[{key:'axis',label:'投影角度',type:'range',min:0,max:180,step:1,get:()=>S.axis,set:v=>S.axis=+v}];
+      S.refresh=()=>{
+        const t=S.axis*Math.PI/180, dx=Math.cos(t), dy=Math.sin(t);
+        S.dir.geometry.dispose(); S.dir.geometry=new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-dx*6,-dy*6,0),new THREE.Vector3(dx*6,dy*6,0)]);
+        let mean=0; S.data.forEach(p=>mean+=p.x*dx+p.y*dy); mean/=S.data.length;
+        let varr=0; const pos=[];
+        S.data.forEach(p=>{ const proj=p.x*dx+p.y*dy; varr+=(proj-mean)**2;
+          pos.push(p.x,p.y,0,dx*proj,dy*proj,0); });
+        varr/=S.data.length; S.varr=varr;
+        S.proj.geometry.dispose(); S.proj.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+        setFeedback(`投影方差 = <span class="big ${varr>3.5?'ok':''}">${varr.toFixed(2)}</span> ｜ 最大约 3.7 ｜ 保留信息 ${Math.round(varr/3.75*100)}%`,varr>3.5?'good':'');
+      };
+      S.judge=()=>S.varr>3.5;
+      S.stars=()=>S.varr>3.65?3:2;
+      S.autoWin=true;
+    }
+  }
+];
+
+/* ================= UI 与流程 ================= */
+const $ = id=>document.getElementById(id);
+const feedbackEl=$('feedback');
+
+function setFeedback(html,cls){ feedbackEl.className='feedback'+(cls?' '+cls:''); feedbackEl.innerHTML=html; }
+function show(id){ ['title','map','game'].forEach(s=>$(s).classList.toggle('on',s===id)); }
+function loadProgress(){ try{return JSON.parse(localStorage.getItem('academy-prog')||'{}');}catch(e){return {};} }
+let prog=loadProgress();
+function saveProgress(){ localStorage.setItem('academy-prog',JSON.stringify(prog)); }
+function unlocked(i){ return i===0||prog[i-1]>=1; }
+
+function buildMap(){
+  const grid=$('levelGrid'); grid.innerHTML='';
+  LEVELS.forEach((L,i)=>{
+    const ok=unlocked(i), stars=prog[i]||0;
+    const card=document.createElement('div');
+    card.className='lvl-card'+(ok?'':' lock');
+    card.innerHTML=`<div class="idx">STAGE ${String(i+1).padStart(2,'0')}</div>
+      <h3>${L.name}</h3><span class="tag">${L.tag}</span>
+      <p>${L.subtitle}</p>
+      <div class="foot"><span class="stars">${stars?'★'.repeat(stars)+'☆'.repeat(3-stars):'☆☆☆'}</span>
+      <span class="go">${ok?'进入实验 →':'未解锁'}</span></div>
+      ${ok?'':'<div class="lock-mark"></div>'}`;
+    if(ok) card.onclick=()=>{Audio.boot();Audio.click();enterLevel(i);};
+    grid.appendChild(card);
+  });
+  $('progNum').textContent=`${Object.values(prog).filter(s=>s>=1).length} / ${LEVELS.length}`;
+}
+
+function enterLevel(i){
+  levelIdx=i; level=LEVELS[i];
+  $('gameTitle').innerHTML=`STAGE ${String(i+1).padStart(2,'0')} · <b>${level.name}</b>`;
+  $('conceptText').innerHTML=level.concept;
+  $('goalBox').innerHTML='<b>目标：</b>'+level.goal;
+  $('stageTip').textContent=level.tip;
+  $('legend').innerHTML=level.legend;
+  $('hint').textContent='提示：'+level.tip;
+  clearWorld();
+  const S={controls:[],actions:[],refresh(){},action(){},judge(){return false},stars(){return 2}};
+  level.build(S); level.S=S;
+  buildControls(S);
+  S.refresh();
+  show('game'); resize(); requestAnimationFrame(()=>{resize();});
+}
+
+function buildControls(S){
+  const box=$('controls'); box.innerHTML='';
+  S.controls.forEach(c=>{
+    const wrap=document.createElement('div'); wrap.className='ctrl';
+    if(c.type==='range'){
+      wrap.innerHTML=`<div class="ctrl-row"><span class="ctrl-label">${c.label}</span><span class="ctrl-val" id="v_${c.key}"></span></div>
+        <input type="range" id="r_${c.key}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.get()}">`;
+      box.appendChild(wrap);
+      const range=wrap.querySelector('input'), val=wrap.querySelector('.ctrl-val');
+      const upd=()=>{ val.textContent=+range.value; c.set(+range.value); S.refresh(); evaluate(); };
+      range.addEventListener('input',upd); val.textContent=c.get();
+    } else if(c.type==='toggle'){
+      wrap.innerHTML=`<div class="ctrl-row"><span class="ctrl-label">${c.label}</span></div>`;
+      c.opts.forEach(([v,label])=>{
+        const b=document.createElement('button'); b.className='btn'+(c.get()===v?' on':'');
+        b.textContent=label; b.onclick=()=>{ c.set(v); Audio.click();
+          [...wrap.querySelectorAll('button')].forEach(x=>x.classList.remove('on')); b.classList.add('on');
+          S.refresh(); evaluate(); };
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+    }
+  });
+  S.actions.forEach(a=>{
+    const b=document.createElement('button'); b.className='btn '+(a.style||''); b.textContent=a.label;
+    b.onclick=()=>{ Audio.click(); S.action(a.key); evaluate(); }; box.appendChild(b);
+  });
+}
+
+function evaluate(){
+  const S=level.S; if(!S||solved)return;
+  if(S.judge()) { if(S.autoWin) markWin(S.stars()); }
+}
+
+function markWin(stars){
+  if(solved)return; solved=true; Audio.win();
+  if(stars>(prog[levelIdx]||0)){ prog[levelIdx]=stars; saveProgress(); }
+  $('modalTitle').textContent='通关 · '+level.name;
+  $('modalStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('modalText').textContent='你已经掌握了「'+level.name+'」的核心思想。'+level.tip;
+  $('modalNext').style.display=levelIdx<LEVELS.length-1?'':'none';
+  $('modal').classList.add('on');
+  buildMap();
+}
+
+/* 按钮事件 */
+$('startBtn').onclick=()=>{Audio.boot();Audio.click();buildMap();show('map');};
+$('backBtn').onclick=()=>{Audio.click();$('modal').classList.remove('on');show('map');buildMap();};
+$('resetBtn').onclick=()=>{ if(confirm('确定重置全部学习进度？')){prog={};saveProgress();buildMap();} };
+function soundToggle(){ const on=Audio.toggle(); $('soundBtn').textContent='音效：'+(on?'开':'关');
+  $('mapSoundBtn').textContent='音效：'+(on?'开':'关'); if(on)Audio.click(); }
+$('soundBtn').onclick=soundToggle; $('mapSoundBtn').onclick=soundToggle;
+$('modalMap').onclick=()=>{Audio.click();$('modal').classList.remove('on');show('map');buildMap();};
+$('modalNext').onclick=()=>{Audio.click();$('modal').classList.remove('on');
+  if(levelIdx+1<LEVELS.length) enterLevel(levelIdx+1); else show('map'); };
+
+/* 渲染循环 */
+function animate(){ requestAnimationFrame(animate); if(world)renderer.render(scene,camera); }
+animate();
+</script>
+</body>
+</html>
